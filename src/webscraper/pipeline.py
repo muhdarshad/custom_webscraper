@@ -1,0 +1,66 @@
+"""Main scraping pipeline."""
+
+import pandas as pd
+
+from .config import COLUMNS, WORKDAY_SITES, OTHER_SITES
+from .platforms import get_platform
+from .enrichment import enrich_descriptions, add_skills_column
+
+
+def run_pipeline(
+    max_results_per_site: int | None = None,
+    enrich: bool = True,
+    extract_skills: bool = True,
+    output_path: str | None = None,
+) -> pd.DataFrame:
+    """
+    Run the complete scraping pipeline.
+    
+    Args:
+        max_results_per_site: Maximum jobs to fetch per site (overrides site config)
+        enrich: Whether to enrich descriptions
+        extract_skills: Whether to extract skills from descriptions
+        output_path: Optional path to save CSV output
+    
+    Returns:
+        DataFrame with all scraped jobs
+    """
+    all_rows = []
+
+    # Fetch Workday sites
+    for site_cfg in WORKDAY_SITES:
+        print(f"Fetching {site_cfg['company']} (Workday)...")
+        platform = get_platform("workday")
+        if platform:
+            max_results = max_results_per_site or site_cfg.get("max_results")
+            all_rows.extend(platform.fetch_jobs(site_cfg, max_results=max_results))
+
+    # Fetch other sites
+    for site_cfg in OTHER_SITES:
+        platform_name = site_cfg.get("platform")
+        print(f"Fetching {site_cfg['company']} ({platform_name})...")
+        platform = get_platform(platform_name)
+        if platform:
+            max_results = max_results_per_site or site_cfg.get("max_results")
+            all_rows.extend(platform.fetch_jobs(site_cfg, max_results=max_results))
+        else:
+            print(f"  [{site_cfg['company']}] unknown platform '{platform_name}'. Skipping.")
+
+    df = pd.DataFrame(all_rows, columns=COLUMNS)
+    print(f"\nTotal jobs collected: {len(df)}")
+
+    # Enrich descriptions
+    if enrich:
+        df = enrich_descriptions(df)
+
+    # Extract skills
+    if extract_skills:
+        df = add_skills_column(df)
+        print(f"Rows with at least one matched skill: {df['skills'].notna().sum()} / {len(df)}")
+
+    # Save output
+    if output_path:
+        df.to_csv(output_path, index=False)
+        print(f"Saved to {output_path}")
+
+    return df

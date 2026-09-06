@@ -1,0 +1,349 @@
+- generic [ref=f4e2]:
+  - banner [ref=f4e3]:
+    - link "Skip to content" [ref=f4e4] [cursor=pointer]:
+      - /url: "#main"
+    - link "Skip to footer" [ref=f4e5] [cursor=pointer]:
+      - /url: "#footer"
+    - generic [ref=f4e7]:
+      - link [ref=f4e8] [cursor=pointer]:
+        - /url: https://jobs.siemens-energy.com/en_US/jobs
+        - heading [level=1] [aria-hidden] [ref=f4e9]: Siemens Energy
+      - generic:
+        - menu [ref=f4e10] [cursor=pointer]:
+          - generic [ref=f4e11]: Menu
+        - text: 
+  - main [ref=f4e12]:
+    - heading "Search jobs at Siemens Energy and Siemens Gamesa" [level=2] [ref=f4e16]
+    - link "Get job recommendations" [ref=f4e20] [cursor=pointer]:
+      - /url: https://jobs.siemens-energy.com/en_US/jobs/ResumeUpload
+    - generic [ref=f4e23]:
+      - heading "Search for open positions" [level=2] [ref=f4e26]
+      - generic:
+        - article:
+          - generic:
+            - search:
+              - link "Toggle Search Form" [ref=f4e27] [cursor=pointer]:
+                - /url: "#"
+                - generic [aria-hidden] [ref=f4e28]: J
+              - generic [ref=f4e29]: Search for open positions
+              - alert [ref=f4e30]
+      - generic [ref=f4e31]:
+        - generic [ref=f4e32]:
+          - generic [ref=f4e33]: 21 - 40 of 999+ results
+          - menu [ref=f4e36]:
+            - link "Sort by Unsorted" [ref=f4e37] [cursor=pointer]:
+              - /url: "#"
+            - text:      
+        - generic [ref=f4e38]:
+          - article [ref=f4e39]:
+            - group [ref=f4e40]:
+              - generic "Senior Legal Counsel Toggle details for Senior Legal Counsel" [ref=f4e41]:
+                - generic [ref=f4e42]:
+                  - heading [level=3] [ref=f4e43]:
+                    - link "Senior Legal Counsel" [active] [ref=f4e44] [cursor=pointer]:
+                      - /url: https://jobs.siemens-energy.com/en_US/jobs/FolderDetail/Senior-Legal-Counsel/302965
+                  - generic "Toggle details for Senior Legal Counsel" [ref=f4e45] [cursor=pointer]
+            - generic [ref=f4e46]:
+              - link "Apply" [ref=f4e47] [cursor=pointer]:
+                - /url: https://jobs.siemens-energy.com/en_US/jobs/Login?folderId=302965
+              - button "Share" [ref=f4e49] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f4e50]: V
+          - article [ref=f4e52]:
+            - group [ref=f4e53]:
+              - generic "Field Service Supervisor Toggle details for Field Service Supervisor" [ref=f4e54]:
+                - generic [ref=f4e55]:
+                  - heading [level=3] [ref=f4e56]:
+                    - link "Field Service Supervisor" [ref=f4e57] [cursor=pointer]:
+                      - /url: https://jobs.siemens-energy.com/en_US/jobs/FolderDetail/Field-Service-Supervisor/303011
+                  - generic "Toggle details for Field Service Supervisor" [ref=f4e58] [cursor=pointer]
+            - generic [ref=f4e59]:
+              - link "Apply" [ref=f4e60] [cursor=pointer]:
+                - /url: https://jobs.siemens-energy.com/en_US/jobs/Login?folderId=303011
+              - button "Share" [ref=f4e62] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f4e63]: V
+          - article [ref=f4e65]:
+            - group [ref=f4e66]:
+              - generic "Field Service Engineer Toggle details for Field Service Engineer" [ref=f4e67]:
+                - generic [ref=f4e68]:
+                  - heading [level=3] [ref=f4e69]:
+                    - link "Field Service Engineer" [ref=f4e70] [cursor=pointer]:
+                      - /url: https://jobs.siemens-energy.com/en_US/jobs/FolderDetail/Field-Service-Engineer/303015
+                  - generic "Toggle details for Field Service Engineer" [ref=f4e71] [cursor=pointer]
+            - generic [ref=f4e72]:
+              - link "Apply" [ref=f4e73] [cursor=pointer]:
+                - /url: https://jobs.siemens-energy.com/en_US/jobs/Login?folderId=303015
+              - button "Share" [ref=f4e75] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f4e76]: V
+          - article [ref=f4e78]:
+            - group [ref=f4e79]:
+              - generic "Document Controller Toggle details for Document Controller" [ref=f4e80]:
+                - generic [ref=f4e81]:
+                  - heading [level=3] [ref=f4e82]:
+                    - link "Document Controller" [ref=f4e83] [cursor=pointer]:
+                      - /url: https://jobs.siemens-energy.com/en_US/jobs/FolderDetail/Document-Controller/303019
+                  - generic "Toggle details for Document Controller" [ref=f4e84] [cursor=pointer]
+            - generic [ref=f4e85]:
+              - link "Apply" [ref=f4e86] [cursor=pointer]:
+                - /url: https://jobs.siemens-energy.com/en_US/jobs/Login?folderId=303019
+              - button "Share" [ref=f4e88] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f4e89]: V
+          - article [ref=f4e91]:
+            - group [ref=f4e92]:
+              - generic "Software Engineer Hot Job Toggle details for Software Engineer" [ref=f4e93]:
+                - generic [ref=f4e94]:
+                  - heading "Software Engineer Hot Job" [level=3] [ref=f4e95]:
+                    - link "Software Engineer" [ref=f4e96] [cursor=pointer]:
+                      - /url: https://jobs.siemens-energy.com/en_US/jobs/FolderDetail/Software-Engineer/299345
+                    - generic [ref=f4e97]: Hot Job
+                  - generic "Toggle details for Software Engineer" [ref=f4e98] [cursor=pointer]
+            - generic [ref=f4e99]:
+              - link "Apply" [ref=f4e100] [cursor=pointer]:
+                - /url: https://jobs.siemens-energy.com/en_US/jobs/Login?folderId=299345
+              - button "Share" [ref=f4e102] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f4e103]: V
+          - article [ref=f4e105]:
+            - group [ref=f4e106]:
+              - generic "Materialingenjör Toggle details for Materialingenjör" [ref=f4e107]:
+                - generic [ref=f4e108]:
+                  - heading [level=3] [ref=f4e109]:
+                    - link "Materialingenjör" [ref=f4e110] [cursor=pointer]:
+                      - /url: https://jobs.siemens-energy.com/en_US/jobs/FolderDetail/Materialingenj-r/299747
+                  - generic "Toggle details for Materialingenjör" [ref=f4e111] [cursor=pointer]
+            - generic [ref=f4e112]:
+              - link "Apply" [ref=f4e113] [cursor=pointer]:
+                - /url: https://jobs.siemens-energy.com/en_US/jobs/Login?folderId=299747
+              - button "Share" [ref=f4e115] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f4e116]: V
+          - article [ref=f4e118]:
+            - group [ref=f4e119]:
+              - generic "Quality Professional - Grid Technologies Order Execution Toggle details for Quality Professional - Grid Technologies Order Execution" [ref=f4e120]:
+                - generic [ref=f4e121]:
+                  - heading [level=3] [ref=f4e122]:
+                    - link "Quality Professional - Grid Technologies Order Execution" [ref=f4e123] [cursor=pointer]:
+                      - /url: https://jobs.siemens-energy.com/en_US/jobs/FolderDetail/Quality-Professional-Grid-Technologies-Order-Execution/300633
+                  - generic "Toggle details for Quality Professional - Grid Technologies Order Execution" [ref=f4e124] [cursor=pointer]
+            - generic [ref=f4e125]:
+              - link "Apply" [ref=f4e126] [cursor=pointer]:
+                - /url: https://jobs.siemens-energy.com/en_US/jobs/Login?folderId=300633
+              - button "Share" [ref=f4e128] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f4e129]: V
+          - article [ref=f4e131]:
+            - group [ref=f4e132]:
+              - generic "Manufacturing Production Process Engineer Toggle details for Manufacturing Production Process Engineer" [ref=f4e133]:
+                - generic [ref=f4e134]:
+                  - heading [level=3] [ref=f4e135]:
+                    - link "Manufacturing Production Process Engineer" [ref=f4e136] [cursor=pointer]:
+                      - /url: https://jobs.siemens-energy.com/en_US/jobs/FolderDetail/Manufacturing-Production-Process-Engineer/300905
+                  - generic "Toggle details for Manufacturing Production Process Engineer" [ref=f4e137] [cursor=pointer]
+            - generic [ref=f4e138]:
+              - link "Apply" [ref=f4e139] [cursor=pointer]:
+                - /url: https://jobs.siemens-energy.com/en_US/jobs/Login?folderId=300905
+              - button "Share" [ref=f4e141] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f4e142]: V
+          - article [ref=f4e144]:
+            - group [ref=f4e145]:
+              - generic "Commissioning Engineer for Communication and Networking in HVDC Systems (PT) Toggle details for Commissioning Engineer for Communication and Networking in HVDC Systems (PT)" [ref=f4e146]:
+                - generic [ref=f4e147]:
+                  - heading [level=3] [ref=f4e148]:
+                    - link "Commissioning Engineer for Communication and Networking in HVDC Systems (PT)" [ref=f4e149] [cursor=pointer]:
+                      - /url: https://jobs.siemens-energy.com/en_US/jobs/FolderDetail/Commissioning-Engineer-for-Communication-and-Networking-in-HVDC-Systems-PT/301164
+                  - generic "Toggle details for Commissioning Engineer for Communication and Networking in HVDC Systems (PT)" [ref=f4e150] [cursor=pointer]
+            - generic [ref=f4e151]:
+              - link "Apply" [ref=f4e152] [cursor=pointer]:
+                - /url: https://jobs.siemens-energy.com/en_US/jobs/Login?folderId=301164
+              - button "Share" [ref=f4e154] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f4e155]: V
+          - article [ref=f4e157]:
+            - group [ref=f4e158]:
+              - generic "AI Platform Architect Toggle details for AI Platform Architect" [ref=f4e159]:
+                - generic [ref=f4e160]:
+                  - heading [level=3] [ref=f4e161]:
+                    - link "AI Platform Architect" [ref=f4e162] [cursor=pointer]:
+                      - /url: https://jobs.siemens-energy.com/en_US/jobs/FolderDetail/AI-Platform-Architect/301257
+                  - generic "Toggle details for AI Platform Architect" [ref=f4e163] [cursor=pointer]
+            - generic [ref=f4e164]:
+              - link "Apply" [ref=f4e165] [cursor=pointer]:
+                - /url: https://jobs.siemens-energy.com/en_US/jobs/Login?folderId=301257
+              - button "Share" [ref=f4e167] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f4e168]: V
+          - article [ref=f4e170]:
+            - group [ref=f4e171]:
+              - generic "Senior HVDC Switchyard Commissioning Engineer (SP) Toggle details for Senior HVDC Switchyard Commissioning Engineer (SP)" [ref=f4e172]:
+                - generic [ref=f4e173]:
+                  - heading [level=3] [ref=f4e174]:
+                    - link "Senior HVDC Switchyard Commissioning Engineer (SP)" [ref=f4e175] [cursor=pointer]:
+                      - /url: https://jobs.siemens-energy.com/en_US/jobs/FolderDetail/Senior-HVDC-Switchyard-Commissioning-Engineer-SP/301635
+                  - generic "Toggle details for Senior HVDC Switchyard Commissioning Engineer (SP)" [ref=f4e176] [cursor=pointer]
+            - generic [ref=f4e177]:
+              - link "Apply" [ref=f4e178] [cursor=pointer]:
+                - /url: https://jobs.siemens-energy.com/en_US/jobs/Login?folderId=301635
+              - button "Share" [ref=f4e180] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f4e181]: V
+          - article [ref=f4e183]:
+            - group [ref=f4e184]:
+              - generic "Cost Center Controller - Jundiaí Toggle details for Cost Center Controller - Jundiaí" [ref=f4e185]:
+                - generic [ref=f4e186]:
+                  - heading [level=3] [ref=f4e187]:
+                    - link "Cost Center Controller - Jundiaí" [ref=f4e188] [cursor=pointer]:
+                      - /url: https://jobs.siemens-energy.com/en_US/jobs/FolderDetail/Cost-Center-Controller-Jundia/302080
+                  - generic "Toggle details for Cost Center Controller - Jundiaí" [ref=f4e189] [cursor=pointer]
+            - generic [ref=f4e190]:
+              - link "Apply" [ref=f4e191] [cursor=pointer]:
+                - /url: https://jobs.siemens-energy.com/en_US/jobs/Login?folderId=302080
+              - button "Share" [ref=f4e193] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f4e194]: V
+          - article [ref=f4e196]:
+            - group [ref=f4e197]:
+              - generic "Mechanical Maintenance Engineer - Beni Suef Power Plant. Toggle details for Mechanical Maintenance Engineer - Beni Suef Power Plant." [ref=f4e198]:
+                - generic [ref=f4e199]:
+                  - heading [level=3] [ref=f4e200]:
+                    - link "Mechanical Maintenance Engineer - Beni Suef Power Plant." [ref=f4e201] [cursor=pointer]:
+                      - /url: https://jobs.siemens-energy.com/en_US/jobs/FolderDetail/Mechanical-Maintenance-Engineer-Beni-Suef-Power-Plant/302115
+                  - generic "Toggle details for Mechanical Maintenance Engineer - Beni Suef Power Plant." [ref=f4e202] [cursor=pointer]
+            - generic [ref=f4e203]:
+              - link "Apply" [ref=f4e204] [cursor=pointer]:
+                - /url: https://jobs.siemens-energy.com/en_US/jobs/Login?folderId=302115
+              - button "Share" [ref=f4e206] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f4e207]: V
+          - article [ref=f4e209]:
+            - group [ref=f4e210]:
+              - generic "Senior Technical Support Engineer (Compression) Toggle details for Senior Technical Support Engineer (Compression)" [ref=f4e211]:
+                - generic [ref=f4e212]:
+                  - heading [level=3] [ref=f4e213]:
+                    - link "Senior Technical Support Engineer (Compression)" [ref=f4e214] [cursor=pointer]:
+                      - /url: https://jobs.siemens-energy.com/en_US/jobs/FolderDetail/Senior-Technical-Support-Engineer-Compression/302147
+                  - generic "Toggle details for Senior Technical Support Engineer (Compression)" [ref=f4e215] [cursor=pointer]
+            - generic [ref=f4e216]:
+              - link "Apply" [ref=f4e217] [cursor=pointer]:
+                - /url: https://jobs.siemens-energy.com/en_US/jobs/Login?folderId=302147
+              - button "Share" [ref=f4e219] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f4e220]: V
+          - article [ref=f4e222]:
+            - group [ref=f4e223]:
+              - generic "Site Manager (h/f) Toggle details for Site Manager (h/f)" [ref=f4e224]:
+                - generic [ref=f4e225]:
+                  - heading [level=3] [ref=f4e226]:
+                    - link "Site Manager (h/f)" [ref=f4e227] [cursor=pointer]:
+                      - /url: https://jobs.siemens-energy.com/en_US/jobs/FolderDetail/Site-Manager-h-f/302174
+                  - generic "Toggle details for Site Manager (h/f)" [ref=f4e228] [cursor=pointer]
+            - generic [ref=f4e229]:
+              - link "Apply" [ref=f4e230] [cursor=pointer]:
+                - /url: https://jobs.siemens-energy.com/en_US/jobs/Login?folderId=302174
+              - button "Share" [ref=f4e232] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f4e233]: V
+          - article [ref=f4e235]:
+            - group [ref=f4e236]:
+              - generic "Senior Engineer - Secondary Toggle details for Senior Engineer - Secondary" [ref=f4e237]:
+                - generic [ref=f4e238]:
+                  - heading [level=3] [ref=f4e239]:
+                    - link "Senior Engineer - Secondary" [ref=f4e240] [cursor=pointer]:
+                      - /url: https://jobs.siemens-energy.com/en_US/jobs/FolderDetail/Senior-Engineer-Secondary/302198
+                  - generic "Toggle details for Senior Engineer - Secondary" [ref=f4e241] [cursor=pointer]
+            - generic [ref=f4e242]:
+              - link "Apply" [ref=f4e243] [cursor=pointer]:
+                - /url: https://jobs.siemens-energy.com/en_US/jobs/Login?folderId=302198
+              - button "Share" [ref=f4e245] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f4e246]: V
+          - article [ref=f4e248]:
+            - group [ref=f4e249]:
+              - generic "Gas Turbine Mechanical Engineer- Fact Finder Hot Job Toggle details for Gas Turbine Mechanical Engineer- Fact Finder" [ref=f4e250]:
+                - generic [ref=f4e251]:
+                  - heading "Gas Turbine Mechanical Engineer- Fact Finder Hot Job" [level=3] [ref=f4e252]:
+                    - link "Gas Turbine Mechanical Engineer- Fact Finder" [ref=f4e253] [cursor=pointer]:
+                      - /url: https://jobs.siemens-energy.com/en_US/jobs/FolderDetail/Gas-Turbine-Mechanical-Engineer-Fact-Finder/302274
+                    - generic [ref=f4e254]: Hot Job
+                  - generic "Toggle details for Gas Turbine Mechanical Engineer- Fact Finder" [ref=f4e255] [cursor=pointer]
+            - generic [ref=f4e256]:
+              - link "Apply" [ref=f4e257] [cursor=pointer]:
+                - /url: https://jobs.siemens-energy.com/en_US/jobs/Login?folderId=302274
+              - button "Share" [ref=f4e259] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f4e260]: V
+          - article [ref=f4e262]:
+            - group [ref=f4e263]:
+              - generic "Post Graduate Engineer Trainee Toggle details for Post Graduate Engineer Trainee" [ref=f4e264]:
+                - generic [ref=f4e265]:
+                  - heading [level=3] [ref=f4e266]:
+                    - link "Post Graduate Engineer Trainee" [ref=f4e267] [cursor=pointer]:
+                      - /url: https://jobs.siemens-energy.com/en_US/jobs/FolderDetail/Post-Graduate-Engineer-Trainee/302325
+                  - generic "Toggle details for Post Graduate Engineer Trainee" [ref=f4e268] [cursor=pointer]
+            - generic [ref=f4e269]:
+              - link "Apply" [ref=f4e270] [cursor=pointer]:
+                - /url: https://jobs.siemens-energy.com/en_US/jobs/Login?folderId=302325
+              - button "Share" [ref=f4e272] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f4e273]: V
+          - article [ref=f4e275]:
+            - group [ref=f4e276]:
+              - generic "Especialista Vendas - Jundiaí Toggle details for Especialista Vendas - Jundiaí" [ref=f4e277]:
+                - generic [ref=f4e278]:
+                  - heading [level=3] [ref=f4e279]:
+                    - link "Especialista Vendas - Jundiaí" [ref=f4e280] [cursor=pointer]:
+                      - /url: https://jobs.siemens-energy.com/en_US/jobs/FolderDetail/Especialista-Vendas-Jundia/302366
+                  - generic "Toggle details for Especialista Vendas - Jundiaí" [ref=f4e281] [cursor=pointer]
+            - generic [ref=f4e282]:
+              - link "Apply" [ref=f4e283] [cursor=pointer]:
+                - /url: https://jobs.siemens-energy.com/en_US/jobs/Login?folderId=302366
+              - button "Share" [ref=f4e285] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f4e286]: V
+          - article [ref=f4e288]:
+            - group [ref=f4e289]:
+              - generic "Supplier Quality Engineer Toggle details for Supplier Quality Engineer" [ref=f4e290]:
+                - generic [ref=f4e291]:
+                  - heading [level=3] [ref=f4e292]:
+                    - link "Supplier Quality Engineer" [ref=f4e293] [cursor=pointer]:
+                      - /url: https://jobs.siemens-energy.com/en_US/jobs/FolderDetail/Supplier-Quality-Engineer/302400
+                  - generic "Toggle details for Supplier Quality Engineer" [ref=f4e294] [cursor=pointer]
+            - generic [ref=f4e295]:
+              - link "Apply" [ref=f4e296] [cursor=pointer]:
+                - /url: https://jobs.siemens-energy.com/en_US/jobs/Login?folderId=302400
+              - button "Share" [ref=f4e298] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f4e299]: V
+        - navigation "Pagination" [ref=f4e303]:
+          - link "Go to Previous Page, Number 1" [ref=f4e304] [cursor=pointer]:
+            - /url: https://jobs.siemens-energy.com/en_US/jobs/Jobs/?folderRecordsPerPage=20&folderOffset=0
+            - text: << Prev
+          - link "Go to Next Page, Number 3" [ref=f4e305] [cursor=pointer]:
+            - /url: https://jobs.siemens-energy.com/en_US/jobs/Jobs/?folderRecordsPerPage=20&folderOffset=40
+            - text: Next >>
+  - contentinfo "Footer" [ref=f4e306]:
+    - generic [ref=f4e308]:
+      - link "Technical Issues?" [ref=f4e310] [cursor=pointer]:
+        - /url: https://siemensenergy.service-now.com/extjobs
+      - generic [ref=f4e311]:
+        - link "Facebook" [ref=f4e312] [cursor=pointer]:
+          - /url: https://www.facebook.com/SiemensEnergy
+          - img "Facebook" [ref=f4e313]
+        - link "X" [ref=f4e314] [cursor=pointer]:
+          - /url: https://twitter.com/siemens_energy
+          - img "X" [ref=f4e315]
+        - link "LinkedIn" [ref=f4e316] [cursor=pointer]:
+          - /url: https://www.linkedin.com/showcase/siemens-energy
+          - img "LinkedIn" [ref=f4e317]
+        - link "Glassdoor" [ref=f4e318] [cursor=pointer]:
+          - /url: https://www.glassdoor.com/Overview/Working-at-Siemens-Energy-EI_IE4393689.11,25.htm
+          - img "Glassdoor" [ref=f4e319]
+      - list [ref=f4e321]:
+        - listitem [ref=f4e322]:
+          - 'link "US Only: Request Accommodations for Disability" [ref=f4e323] [cursor=pointer]':
+            - /url: https://www.siemens-energy.com/global/en/general/accommodation-for-disability.html
+        - listitem [ref=f4e324]:
+          - link "Labor Condition Application" [ref=f4e325] [cursor=pointer]:
+            - /url: "https://www.siemens-energy.com/us/en/company/jobs/labor-condition-applications.html "
+        - listitem [ref=f4e326]:
+          - link "Global Website" [ref=f4e327] [cursor=pointer]:
+            - /url: https://www.siemens-energy.com/global/en.html
+            - text: siemens-energy.com
+          - text: Global Website
+      - generic [ref=f4e328]:
+        - link "Corporate information" [ref=f4e329] [cursor=pointer]:
+          - /url: https://www.siemens-energy.com/global/en/general/corporate-information.html
+        - link "Privacy Notice" [ref=f4e330] [cursor=pointer]:
+          - /url: https://www.siemens-energy.com/global/en/general/privacy-notice.html
+        - link "Cookie Notice" [ref=f4e331] [cursor=pointer]:
+          - /url: https://www.siemens-energy.com/global/en/general/cookie-notice.html
+        - link "Terms of Use" [ref=f4e332] [cursor=pointer]:
+          - /url: https://www.siemens-energy.com/global/en/general/terms-of-use.html
+        - link "U.S. Legal Notice" [ref=f4e333] [cursor=pointer]:
+          - /url: https://www.siemens-energy.com/global/en/home/general/us-legal-notice.html
+      - generic [ref=f4e334]:
+        - paragraph [ref=f4e335]: Siemens Energy is a trademark licensed by Siemens AG.
+        - paragraph [ref=f4e336]: © Siemens Energy, 2020 - 2026

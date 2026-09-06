@@ -1,0 +1,36 @@
+ID: 299700
+  Title: Generator Field Service Engineer – Full‑Time or Seasonal
+  Company: Siemens Energy, Inc.
+  Location: Mount Pleasant, Pennsylvania, United States of America
+  Date Posted: 2026-09-03
+  Job Type: Full-time
+  Job Level: Entry-Level / Graduate
+  Job Function: nan
+  Company Industry: Gas Services
+  Description Length: 6357
+  Skills: Git
+
+ID: 300205
+  Title: Stator Core Builder (2nd Shift)
+  Company: Siemens Energy, Inc.
+  Location: Charlotte, North Carolina, United States of America
+  Date Posted: 2026-09-03
+  Job Type: Full-time
+  Job Level: Professional / Experienced
+  Job Function: nan
+  Company Industry: Gas Services
+  Description Length: 3972
+  Skills: Git
+
+ID: 300966
+  Title: Project Manager (Electrification, Automation and Digitalization)
+  Company: Siemens Energy S.r.l.
+  Location: Milan, Milano, Italy
+  Date Posted: 2026-09-03
+  Job Type: Full-time
+  Job Level: Professional / Experienced
+  Job Function: nan
+  Company Industry: Transformation of Industry
+  Description Length: 8439
+  Skills: Excel, Git
+

@@ -1,0 +1,68 @@
+"""Description enrichment for job postings."""
+
+import time
+from tqdm.auto import tqdm
+import pandas as pd
+
+from ..config import ENRICH_DELAY, WORKDAY_SITES
+from ..platforms import get_platform
+
+
+def enrich_descriptions(df: pd.DataFrame, delay: float = ENRICH_DELAY) -> pd.DataFrame:
+    """
+    Fill in 'description' (and other fields) for any row
+    where description is still empty. Dispatches to the right fetcher
+    based on which platform the job_url belongs to. Mutates and returns
+    the same DataFrame.
+    """
+    rows_to_enrich = [idx for idx, row in df.iterrows() if not row.get("description")]
+    total = len(rows_to_enrich)
+
+    if total == 0:
+        print("All descriptions already populated!")
+        return df
+
+    for i, idx in enumerate(tqdm(rows_to_enrich, desc="Enriching job descriptions", unit="job")):
+        row = df.loc[idx]
+        url = row.get("job_url") or ""
+        result = None
+
+        if "myworkdayjobs.com" in url:
+            site_cfg = next(
+                (s for s in WORKDAY_SITES if s["company"] == row["company"]), None
+            )
+            if site_cfg:
+                platform = get_platform("workday")
+                if platform:
+                    result = platform.fetch_job_detail(
+                        url, site_cfg["tenant"], site_cfg["cluster"], site_cfg["site"]
+                    )
+        elif "mercedes-benz.com" in url:
+            platform = get_platform("mercedes_successfactors")
+            if platform:
+                desc = platform.fetch_job_detail(url)
+                result = {"description": desc} if desc else None
+        elif "jobs.siemens-energy.com" in url:
+            platform = get_platform("siemens_energy")
+            if platform:
+                result = platform.fetch_job_detail(url)
+
+        if result:
+            for field in [
+                "id",
+                "title",
+                "company",
+                "location",
+                "date_posted",
+                "job_type",
+                "job_level",
+                "job_function",
+                "description",
+                "company_industry",
+            ]:
+                if result.get(field) is not None:
+                    df.at[idx, field] = result[field]
+
+        time.sleep(delay)
+
+    return df

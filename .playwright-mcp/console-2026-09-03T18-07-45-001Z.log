@@ -1,0 +1,62 @@
+[    2212ms] [ERROR] Failed to load resource: net::ERR_NAME_NOT_RESOLVED @ https://internal.gdwp-ggm.siemens-energy.net/portal/webclient/icons-22590265/logo.png:0
+[   58015ms] [LOG] Strong: Location | next: none @ :4
+[   58015ms] [LOG] Strong: A Snapshot of Your Day | next: none @ :4
+[   58015ms] [LOG]   Element: SPAN  @ :10
+[   58015ms] [LOG] Strong: How You’ll Make an Impact | next: none @ :4
+[   58015ms] [LOG] Strong:  | next: none @ :4
+[   58015ms] [LOG] Strong: What You Bring | next: none @ :4
+[   58015ms] [LOG]   Element: SPAN  @ :10
+[   58015ms] [LOG] Strong: About the Team | next: none @ :4
+[   58015ms] [LOG]   Element: SPAN  @ :10
+[   58015ms] [LOG] Strong: Gas Services | next: none @ :4
+[   58016ms] [LOG]   Element: SPAN  @ :10
+[   58016ms] [LOG] Strong: Who is Siemens Energy? | next: none @ :4
+[   58016ms] [LOG]   Element: SPAN  @ :10
+[   58016ms] [LOG] Strong: . | next: none @ :4
+[   58016ms] [LOG] Strong: Find out how you can make a difference at Siemens Energy | next: : @ :4
+[   58016ms] [LOG]   Element: SPAN : @ :10
+[   58016ms] [LOG]   Element: A https://www.siemens-energy.com/employeevideo @ :10
+[   58016ms] [LOG]   Element: SPAN  @ :10
+[   58016ms] [LOG] Strong: Rewards | next: none @ :4
+[   58016ms] [LOG]   Element: SPAN  @ :10
+[   58016ms] [LOG] Strong: https://jobs.siemens-energy.com/jobs | next: none @ :4
+[   58016ms] [LOG]   Element: SPAN  @ :10
+[   58016ms] [LOG] Strong: #page | next: none @ :4
+[   58016ms] [LOG]   Element: SPAN  @ :10
+[   58016ms] [LOG] Strong: Equal Employment Opportunity Statement | next: none @ :4
+[   58016ms] [LOG]   Element: BR  @ :10
+[   58016ms] [LOG]   Element: BR  @ :10
+[   58016ms] [LOG]   Text node: Siemens Energy and Siemens Gamesa Renewable Energy is an Equal Opportunity and Affirmative Action Employer. All qualified applicants will receive consideration for employment without regard to their race, color, creed, religion, national origin, citizenship status, ancestry, sex, age, physical or mental disability unrelated to ability, marital status, family responsibilities, pregnancy, genetic information, sexual orientation, gender expression, gender identity, transgender, sex stereotyping, order of protection status, protected veteran or military status, or an unfavorable discharge from military service, and other categories protected by federal, state or local law. @ :8
+[   58016ms] [LOG]   Element: BR  @ :10
+[   58016ms] [LOG]   Element: BR  @ :10
+[   58016ms] [LOG]   Element: STRONG California Privacy Notice @ :10
+[   58017ms] [LOG]   Element: BR  @ :10
+[   58017ms] [LOG]   Text node: California residents have the right to receive additional notices about their personal information. Click here to @ :8
+[   58017ms] [LOG]   Element: A read more @ :10
+[   58017ms] [LOG]   Text node: . @ :8
+[   58017ms] [LOG]   Element: BR  @ :10
+[   58017ms] [LOG]   Element: DIV  @ :10
+[   58017ms] [LOG] Strong: California Privacy Notice | next: none @ :4
+[   58017ms] [LOG]   Element: BR  @ :10
+[   58017ms] [LOG]   Text node: California residents have the right to receive additional notices about their personal information. Click here to @ :8
+[   58017ms] [LOG]   Element: A read more @ :10
+[   58017ms] [LOG]   Text node: . @ :8
+[   58017ms] [LOG]   Element: BR  @ :10
+[   58017ms] [LOG]   Element: DIV  @ :10
+[  177202ms] [LOG] Found location: DIV article__content__view__field posting-location United States of America @ :5
+[  177202ms] [LOG] Parent: DIV article__content__view @ :6
+[  177202ms] [LOG] Previous: DIV Location @ :7
+[  177202ms] [LOG] Found location: DIV article__content__view__field__value United States of America @ :5
+[  177202ms] [LOG] Parent: DIV article__content__view__field posting-location @ :6
+[  177202ms] [LOG] Previous: undefined undefined @ :7
+[  231206ms] [LOG] Location field HTML: <div class="article__content__view__field posting-location">
+                                            
+                                            <div class="article__content__view__field__value">
+                                                                                                    United States of America
+                                                                                            </div>
+
+                                        </div> @ :4
+[  231206ms] [LOG] Location field text: United States of America @ :5
+[  231207ms] [LOG] Location class: article__content__view__field posting-location | text: United States of America @ :10
+[  231207ms] [LOG] Location class: article__content__view__field posting-location | text: Pennsylvania @ :10
+[  231207ms] [LOG] Location class: article__content__view__field posting-location | text: Mount Pleasant @ :10

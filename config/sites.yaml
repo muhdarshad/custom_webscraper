@@ -1,0 +1,40 @@
+# Site configurations for career scrapers
+# Add new Workday-based companies here with zero new code
+
+workday_sites:
+  - company: "Airbus"
+    tenant: "ag"
+    cluster: "wd3"
+    site: "Airbus"
+    company_industry: "Aerospace & Defense"
+    search_term: ""  # "" = all open roles; set a keyword to filter server-side
+    max_results: 100  # cap results per run; set null for no limit
+    location_country: "dcc5b7608d8644b3a93716604e78e995"  # Germany
+    posted_within_days: 7  # filter to last 7 days (server-side via startDate facet)
+
+  # Example: Add more Workday-based companies here
+  # - company: "Some Other Co"
+  #   tenant: "xyz"
+  #   cluster: "wd5"
+  #   site: "Careers"
+  #   company_industry: "Manufacturing"
+  #   search_term: ""
+  #   max_results: 50
+
+other_sites:
+  - company: "Mercedes-Benz"
+    platform: "mercedes_successfactors"
+    api_url: "https://jobs.api.mercedes-benz.com/search"
+    company_industry: "Automotive"
+    search_term: ""  # maps to SearchCriteria — "" = all open roles
+    max_results: 100  # cap results per run; set null for no limit
+    country_filter: "DE"  # Germany
+    posted_within_days: 7  # filter to last 7 days (client-side after sorting by PublicationStartDate)
+
+  - company: "Siemens Energy"
+    platform: "siemens_energy"
+    search_url: "https://jobs.siemens-energy.com/en_US/jobs/Jobs"
+    search_term: ""
+    max_results: 100
+    country_filter: "964485"  # Germany filter value
+    posted_within_days: 7  # filter to last 7 days (client-side after detail fetch)
