@@ -7,6 +7,7 @@ from datetime import datetime
 
 from src.webscraper.pipeline import run_pipeline
 from src.webscraper.config import OUTPUT_DIR
+from job_ranker_v2 import rank_jobs
 
 
 def main():
@@ -57,6 +58,10 @@ def main():
 
     print(f"\nDone! Collected {len(df)} jobs.")
     print(f"Output saved to: {args.output}")
+
+    ranked_output = rank_jobs(args.output)
+    if ranked_output:
+        print(f"Ranked output saved to: {ranked_output}")
 
 
 if __name__ == "__main__":

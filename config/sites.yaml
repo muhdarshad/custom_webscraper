@@ -38,3 +38,21 @@ other_sites:
     max_results: 100
     country_filter: "964485"  # Germany filter value
     posted_within_days: 7  # filter to last 7 days (client-side after detail fetch)
+
+  - company: "Lufthansa Group"
+    platform: "lufthansa"
+    api_url: "https://api-apply.lufthansagroup.careers/search/"
+    company_industry: "Aviation"
+    search_term: ""
+    max_results: 100
+    country_filter: "Germany"
+    posted_within_days: 7
+
+  - company: "ALTEN Consulting Services"
+    platform: "alten"
+    api_url: "https://www.alten-consulting.de/karriere/stellenangebote"
+    detail_base_url: "https://www.alten-consulting.de/karriere/stelle"
+    company_industry: "Engineering & IT Services"
+    search_term: ""
+    max_results: 100
+    posted_within_days: 7

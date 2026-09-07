@@ -27,6 +27,7 @@ class MercedesPlatform:
             search_criteria = [{"CriterionName": "PositionTitle", "CriterionValue": search_term}]
 
         results = []
+        seen_job_ids = set()
         first_item_idx = 1
 
         cutoff_date = None
@@ -61,6 +62,13 @@ class MercedesPlatform:
                 break
 
             for item in postings:
+                desc = item.get("MatchedObjectDescriptor", item)
+                job_id = desc.get("ID") or desc.get("PositionID")
+                if job_id and job_id in seen_job_ids:
+                    continue
+                if job_id:
+                    seen_job_ids.add(job_id)
+
                 job = self.normalize_job(item, site_config)
                 
                 # Client-side date filtering

@@ -46,6 +46,14 @@ def enrich_descriptions(df: pd.DataFrame, delay: float = ENRICH_DELAY) -> pd.Dat
             platform = get_platform("siemens_energy")
             if platform:
                 result = platform.fetch_job_detail(url)
+        elif "apply.lufthansagroup.careers" in url:
+            platform = get_platform("lufthansa")
+            if platform:
+                result = platform.fetch_job_detail(url)
+        elif "alten-consulting.de/karriere/stelle/" in url:
+            platform = get_platform("alten")
+            if platform:
+                result = platform.fetch_job_detail(url)
 
         if result:
             for field in [
