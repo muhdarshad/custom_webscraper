@@ -56,3 +56,37 @@ other_sites:
     search_term: ""
     max_results: 100
     posted_within_days: 1
+
+  - company: "BMW Group"
+    platform: "bmw"
+    api_url: "https://www.bmwgroup.jobs/en/_jcr_content/main/layoutcontainer_5337/jobfinder30.jobfinder_table.content.html"
+    company_industry: "Automotive"
+    country_filter: "Germany"
+    search_term: ""
+    max_results: 100
+    posted_within_days: 1
+
+  - company: "Rolls-Royce"
+    platform: "rolls_royce"
+    api_url: "https://rollsroyceats-prod-api.connectid.cloud/api/jobs"
+    token_url: "https://careers.rolls-royce.com/de/stellenangebote/x/bootstrap"
+    origin: "https://careers.rolls-royce.com"
+    detail_base_url: "https://careers.rolls-royce.com/de/stellenangebote"
+    company_industry: "Aerospace & Defense"
+    country_filter: "Germany"
+    search_term: ""
+    max_results: 100
+    posted_within_days: 1
+
+  - company: "Bosch"
+    platform: "bosch"
+    api_url: "https://bosch-i3-caas-api.e-spirit.cloud/bosch-i3-prod/bosch-de.jobs.content/_aggrs/get_jobs"
+    detail_api_url: "https://bosch-i3-caas-api.e-spirit.cloud/bosch-i3-prod/bosch-de.jobs.content/"
+    detail_base_url: "https://jobs.bosch.com/en/job"
+    api_token: "2b760fb7-49ef-4e83-b4ba-9c3a8d185e5e"
+    company_industry: "Engineering & Technology"
+    country_code: "de"
+    language: "en"
+    search_term: ""
+    max_results: 100
+    posted_within_days: 1
