@@ -39,7 +39,7 @@ other_sites:
     search_term: ""  # maps to SearchCriteria — "" = all open roles
     max_results: 100  # cap results per run; set null for no limit
     country_filter: "DE"  # Germany
-    posted_within_days: 1  # filter to last 7 days (client-side after sorting by PublicationStartDate)
+    posted_within_days: 1  # include postings from the configured rolling-day window
 
   - company: "Siemens Energy"
     platform: "siemens_energy"
@@ -47,7 +47,7 @@ other_sites:
     search_term: ""
     max_results: 100
     country_filter: "964485"  # Germany filter value
-    posted_within_days: 1  # filter to last 7 days (client-side after detail fetch)
+    posted_within_days: 1  # include postings from the configured rolling-day window
 
   - company: "Lufthansa Group"
     platform: "lufthansa"
