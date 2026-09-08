@@ -4,7 +4,7 @@ import time
 from tqdm.auto import tqdm
 import pandas as pd
 
-from ..config import ENRICH_DELAY, WORKDAY_SITES
+from ..config import ENRICH_DELAY, WORKDAY_SITES, OTHER_SITES
 from ..platforms import get_platform
 
 
@@ -54,6 +54,15 @@ def enrich_descriptions(df: pd.DataFrame, delay: float = ENRICH_DELAY) -> pd.Dat
             platform = get_platform("alten")
             if platform:
                 result = platform.fetch_job_detail(url)
+        elif "bmwgroup.jobs/" in url:
+            platform = get_platform("bmw")
+            if platform:
+                result = platform.fetch_job_detail(url)
+        elif "jobs.bosch.com/" in url:
+            platform = get_platform("bosch")
+            site_cfg = next((s for s in OTHER_SITES if s.get("platform") == "bosch"), None)
+            if platform and site_cfg:
+                result = platform.fetch_job_detail(url, site_cfg)
 
         if result:
             for field in [
