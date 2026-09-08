@@ -1,3 +1,5 @@
+import json
+from datetime import date, timedelta
 from unittest.mock import Mock
 
 from bs4 import BeautifulSoup
@@ -5,11 +7,12 @@ from bs4 import BeautifulSoup
 from src.webscraper.platforms import get_platform
 from src.webscraper.platforms.bmw import BMWPlatform
 from src.webscraper.platforms.bosch import BoschPlatform
-from src.webscraper.platforms.rolls_royce import RollsRoycePlatform
+from src.webscraper.platforms.lufthansa import LufthansaPlatform
+from src.webscraper.platforms.workday import WorkdayPlatform
 
 
 def test_platforms_are_registered():
-    assert all(get_platform(name) for name in ("bmw", "rolls_royce", "bosch"))
+    assert all(get_platform(name) for name in ("bmw", "workday", "bosch"))
 
 
 def test_bmw_listing_and_detail_parsing():
@@ -39,21 +42,75 @@ def test_bmw_listing_and_detail_parsing():
     assert session.get.call_args.args[0].endswith("196059.content.html")
 
 
-def test_rolls_royce_normalization_and_token_bootstrap():
-    config = {"company": "Rolls-Royce", "detail_base_url": "https://careers.rolls-royce.com/de/stellenangebote", "company_industry": "Aerospace"}
-    raw = {
-        "jobRequisitionId": "JR1", "jobTitle": "Prüf Ingenieur (m/w/d)", "primaryCity": "Berlin",
-        "primaryCountry": "Germany", "postingDate": "2026-09-07T00:00:00Z", "jobDescription": "<p>Test engines.</p>",
-        "employmentTypeDesc": "Full time", "departmentDesc": "Engineering", "seniorityDesc": "Professional",
+def test_rolls_royce_workday_discovers_and_applies_filters(monkeypatch):
+    config = {
+        "company": "Rolls-Royce", "tenant": "rollsroyce", "cluster": "wd3", "site": "professional",
+        "company_industry": "Aerospace", "location_country_label": "Germany", "posted_within_days": 1,
     }
-    job = RollsRoycePlatform().normalize_job(raw, config)
-    assert job["description"] == "Test engines."
-    assert job["job_url"].endswith("/pruf-ingenieur-m-w-d/JR1")
+    bootstrap = Mock()
+    bootstrap.raise_for_status = Mock()
+    bootstrap.json.return_value = {
+        "facets": [
+            {"facetParameter": "locationCountry", "values": [{"descriptor": "Germany", "id": "country-de"}]},
+            {"facetParameter": "startDate", "values": [{"descriptor": "Posted Today", "id": "today"}]},
+        ]
+    }
+    listing = Mock()
+    listing.raise_for_status = Mock()
+    listing.json.return_value = {
+        "total": 1,
+        "jobPostings": [{
+            "title": "Prüfingenieur (m/w/d)", "externalPath": "/job/Berlin/Pruefingenieur_JR1",
+            "locationsText": "Berlin", "postedOn": "Posted Today", "timeType": "Full time",
+        }],
+    }
+    post = Mock(side_effect=[bootstrap, listing])
+    monkeypatch.setattr("src.webscraper.platforms.workday.requests.post", post)
 
-    session = Mock()
-    session.cookies.get.return_value = "fresh-token"
-    session.get.return_value.raise_for_status = Mock()
-    assert RollsRoycePlatform._get_token(session, {"token_url": "https://example.test/bootstrap"}) == "fresh-token"
+    jobs = WorkdayPlatform().fetch_jobs(config, max_results=100)
+
+    assert jobs[0]["id"] == "JR1"
+    assert jobs[0]["job_url"].endswith("/professional/job/Berlin/Pruefingenieur_JR1")
+    assert post.call_args_list[1].kwargs["json"]["appliedFacets"] == {
+        "locationCountry": ["country-de"], "startDate": ["today"],
+    }
+
+
+def test_lufthansa_filters_date_upstream_and_country_locally(monkeypatch):
+    config = {
+        "company": "Lufthansa Group", "api_url": "https://example.test/jobs", "language": "EN",
+        "country_filter": "Germany", "posted_within_days": 1,
+    }
+    response = Mock()
+    response.raise_for_status = Mock()
+    response.json.return_value = {
+        "SearchResult": {
+            "SearchResultCountAll": 2,
+            "SearchResultItems": [
+                {"MatchedObjectDescriptor": {
+                    "ID": "de", "PositionTitle": "Analyst", "PositionURI": "https://example.test/de",
+                    "PositionLocation": [{"CityName": "Frankfurt", "CountryName": "Germany"}],
+                    "PublicationStartDate": date.today().isoformat(),
+                }},
+                {"MatchedObjectDescriptor": {
+                    "ID": "at", "PositionTitle": "Analyst", "PositionURI": "https://example.test/at",
+                    "PositionLocation": [{"CityName": "Vienna", "CountryName": "Austria"}],
+                    "PublicationStartDate": date.today().isoformat(),
+                }},
+            ],
+        }
+    }
+    get = Mock(return_value=response)
+    monkeypatch.setattr("src.webscraper.platforms.lufthansa.requests.get", get)
+
+    jobs = LufthansaPlatform().fetch_jobs(config, max_results=100)
+
+    payload = json.loads(get.call_args.kwargs["params"]["data"])
+    assert {
+        "CriterionName": "PublicationStartDate",
+        "CriterionValue": [(date.today() - timedelta(days=1)).isoformat()],
+    } in payload["SearchCriteria"]
+    assert [job["id"] for job in jobs] == ["de"]
 
 
 def test_bosch_normalization_and_detail(monkeypatch):
