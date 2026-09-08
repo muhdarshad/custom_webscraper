@@ -35,6 +35,7 @@ class LufthansaPlatform:
     def fetch_jobs(self, site_config: dict[str, Any], max_results: int | None = None) -> list[dict[str, Any]]:
         results, first, page_size = [], 1, 25
         cutoff = date.today() - timedelta(days=site_config["posted_within_days"]) if site_config.get("posted_within_days") else None
+        matched = scanned = 0
 
         while True:
             payload = {
@@ -53,6 +54,8 @@ class LufthansaPlatform:
             }
             if site_config.get("search_term"):
                 payload["SearchCriteria"].append({"CriterionName": "PositionTitle", "CriterionValue": site_config["search_term"]})
+            if cutoff:
+                payload["SearchCriteria"].append({"CriterionName": "PublicationStartDate", "CriterionValue": [cutoff.isoformat()]})
 
             response = requests.get(
                 site_config["api_url"], params={"data": json.dumps(payload, separators=(",", ":"))},
@@ -67,6 +70,7 @@ class LufthansaPlatform:
                 break
 
             for item in postings:
+                scanned += 1
                 job = self.normalize_job(item, site_config)
                 if site_config.get("country_filter") and site_config["country_filter"].lower() not in (job["location"] or "").lower():
                     continue
@@ -76,16 +80,16 @@ class LufthansaPlatform:
                             continue
                     except ValueError:
                         pass
-                results.append(job)
-                if max_results and len(results) >= max_results:
-                    return results[:max_results]
+                matched += 1
+                if not max_results or len(results) < max_results:
+                    results.append(job)
 
             first += len(postings)
-            print(f"  [{site_config['company']}] fetched {min(first - 1, total)} / {total}")
             if not total or first > total:
                 break
             time.sleep(REQUEST_DELAY)
 
+        print(f"  [{site_config['company']}] matched {matched} Germany jobs posted since {cutoff}; scanned {scanned} date-filtered postings; returning {len(results)}")
         return results
 
     def normalize_job(self, item: dict[str, Any], site_config: dict[str, Any]) -> dict[str, Any]:
