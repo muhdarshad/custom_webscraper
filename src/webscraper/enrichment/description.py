@@ -27,42 +27,45 @@ def enrich_descriptions(df: pd.DataFrame, delay: float = ENRICH_DELAY) -> pd.Dat
         url = row.get("job_url") or ""
         result = None
 
-        if "myworkdayjobs.com" in url:
-            site_cfg = next(
-                (s for s in WORKDAY_SITES if s["company"] == row["company"]), None
-            )
-            if site_cfg:
-                platform = get_platform("workday")
+        try:
+            if "myworkdayjobs.com" in url:
+                site_cfg = next(
+                    (s for s in WORKDAY_SITES if s["company"] == row["company"]), None
+                )
+                if site_cfg:
+                    platform = get_platform("workday")
+                    if platform:
+                        result = platform.fetch_job_detail(
+                            url, site_cfg["tenant"], site_cfg["cluster"], site_cfg["site"]
+                        )
+            elif "mercedes-benz.com" in url:
+                platform = get_platform("mercedes_successfactors")
                 if platform:
-                    result = platform.fetch_job_detail(
-                        url, site_cfg["tenant"], site_cfg["cluster"], site_cfg["site"]
-                    )
-        elif "mercedes-benz.com" in url:
-            platform = get_platform("mercedes_successfactors")
-            if platform:
-                desc = platform.fetch_job_detail(url)
-                result = {"description": desc} if desc else None
-        elif "jobs.siemens-energy.com" in url:
-            platform = get_platform("siemens_energy")
-            if platform:
-                result = platform.fetch_job_detail(url)
-        elif "apply.lufthansagroup.careers" in url:
-            platform = get_platform("lufthansa")
-            if platform:
-                result = platform.fetch_job_detail(url)
-        elif "alten-consulting.de/karriere/stelle/" in url:
-            platform = get_platform("alten")
-            if platform:
-                result = platform.fetch_job_detail(url)
-        elif "bmwgroup.jobs/" in url:
-            platform = get_platform("bmw")
-            if platform:
-                result = platform.fetch_job_detail(url)
-        elif "jobs.bosch.com/" in url:
-            platform = get_platform("bosch")
-            site_cfg = next((s for s in OTHER_SITES if s.get("platform") == "bosch"), None)
-            if platform and site_cfg:
-                result = platform.fetch_job_detail(url, site_cfg)
+                    desc = platform.fetch_job_detail(url)
+                    result = {"description": desc} if desc else None
+            elif "jobs.siemens-energy.com" in url:
+                platform = get_platform("siemens_energy")
+                if platform:
+                    result = platform.fetch_job_detail(url)
+            elif "apply.lufthansagroup.careers" in url:
+                platform = get_platform("lufthansa")
+                if platform:
+                    result = platform.fetch_job_detail(url)
+            elif "alten-consulting.de/karriere/stelle/" in url:
+                platform = get_platform("alten")
+                if platform:
+                    result = platform.fetch_job_detail(url)
+            elif "bmwgroup.jobs/" in url:
+                platform = get_platform("bmw")
+                if platform:
+                    result = platform.fetch_job_detail(url)
+            elif "jobs.bosch.com/" in url:
+                platform = get_platform("bosch")
+                site_cfg = next((s for s in OTHER_SITES if s.get("platform") == "bosch"), None)
+                if platform and site_cfg:
+                    result = platform.fetch_job_detail(url, site_cfg)
+        except Exception as exc:
+            print(f"    ! Description enrichment failed for {url}: {type(exc).__name__}: {exc}. Continuing.")
 
         if result:
             for field in [
