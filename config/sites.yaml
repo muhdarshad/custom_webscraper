@@ -10,7 +10,17 @@ workday_sites:
     search_term: ""  # "" = all open roles; set a keyword to filter server-side
     max_results: 100  # cap results per run; set null for no limit
     location_country: "dcc5b7608d8644b3a93716604e78e995"  # Germany
-    posted_within_days: 1  # filter to last 7 days (server-side via startDate facet)
+    posted_within_days: 1
+
+  - company: "Rolls-Royce"
+    tenant: "rollsroyce"
+    cluster: "wd3"
+    site: "professional"
+    company_industry: "Aerospace & Defense"
+    search_term: ""
+    max_results: 100
+    location_country_label: "Germany"
+    posted_within_days: 1
 
   # Example: Add more Workday-based companies here
   # - company: "Some Other Co"
@@ -61,18 +71,6 @@ other_sites:
     platform: "bmw"
     api_url: "https://www.bmwgroup.jobs/en/_jcr_content/main/layoutcontainer_5337/jobfinder30.jobfinder_table.content.html"
     company_industry: "Automotive"
-    country_filter: "Germany"
-    search_term: ""
-    max_results: 100
-    posted_within_days: 1
-
-  - company: "Rolls-Royce"
-    platform: "rolls_royce"
-    api_url: "https://rollsroyceats-prod-api.connectid.cloud/api/jobs"
-    token_url: "https://careers.rolls-royce.com/de/stellenangebote/x/bootstrap"
-    origin: "https://careers.rolls-royce.com"
-    detail_base_url: "https://careers.rolls-royce.com/de/stellenangebote"
-    company_industry: "Aerospace & Defense"
     country_filter: "Germany"
     search_term: ""
     max_results: 100
