@@ -2,12 +2,11 @@
 
 import re
 import time
-import uuid
 import requests
+from datetime import date, timedelta
 from typing import Any
 
-from ..config import HEADERS, PAGE_SIZE, REQUEST_DELAY, COLUMNS
-from ..utils import first_item
+from ..config import HEADERS, PAGE_SIZE, REQUEST_DELAY
 
 
 class WorkdayPlatform:
@@ -21,6 +20,7 @@ class WorkdayPlatform:
         company = site_config["company"]
         search_term = site_config.get("search_term", "")
         location_country = site_config.get("location_country")
+        location_country_label = site_config.get("location_country_label")
         posted_within_days = site_config.get("posted_within_days")
 
         base_url = f"https://{tenant}.{cluster}.myworkdayjobs.com/wday/cxs/{tenant}/{site}/jobs"
@@ -28,20 +28,35 @@ class WorkdayPlatform:
 
         results = []
         offset = 0
+        applied_facets = {"locationCountry": [location_country]} if location_country else {}
+
+        if location_country_label or posted_within_days:
+            bootstrap = requests.post(base_url, headers=HEADERS, json={
+                "appliedFacets": applied_facets, "limit": 1, "offset": 0, "searchText": search_term,
+            }, timeout=15)
+            bootstrap.raise_for_status()
+            facet_data = bootstrap.json()
+            if location_country_label and not location_country:
+                location_country = self._facet_id(facet_data, "locationCountry", [location_country_label])
+                if location_country:
+                    applied_facets["locationCountry"] = [location_country]
+            date_labels = self._date_facet_labels(posted_within_days)
+            start_date = self._facet_id(facet_data, "startDate", date_labels)
+            if start_date:
+                applied_facets["startDate"] = [start_date]
+
+        country_is_server_side = bool(applied_facets.get("locationCountry"))
+        date_is_server_side = bool(applied_facets.get("startDate"))
+        cutoff = date.today() - timedelta(days=posted_within_days) if posted_within_days else None
+        scanned = matched = total = 0
 
         while True:
             payload = {
-                "appliedFacets": {},
+                "appliedFacets": applied_facets,
                 "limit": PAGE_SIZE,
                 "offset": offset,
                 "searchText": search_term,
             }
-
-            if location_country:
-                payload["appliedFacets"]["locationCountry"] = [location_country]
-
-            if posted_within_days == 7:
-                payload["appliedFacets"]["startDate"] = ["29d7affdc34a10001f8fca3a631900f8"]
 
             resp = requests.post(base_url, headers=HEADERS, json=payload, timeout=15)
             resp.raise_for_status()
@@ -52,21 +67,32 @@ class WorkdayPlatform:
                 break
 
             for job in postings:
-                results.append(self.normalize_job(job, site_config))
+                scanned += 1
+                if not country_is_server_side and location_country_label and location_country_label.casefold() not in (job.get("locationsText") or "").casefold():
+                    continue
+                if not date_is_server_side and cutoff:
+                    posted_date = self._posted_date(job.get("postedOn"))
+                    if not posted_date or posted_date < cutoff:
+                        continue
+                matched += 1
+                if not max_results or len(results) < max_results:
+                    results.append(self.normalize_job(job, site_config))
 
-            total = data.get("total", 0)
+            total = int(data.get("total", 0))
             offset += PAGE_SIZE
-            print(f"  [{company}] fetched {min(offset, total)} / {total}"
-                  + (f" (capped at {max_results})" if max_results else ""))
 
-            if max_results and len(results) >= max_results:
-                results = results[:max_results]
+            if max_results and len(results) >= max_results and country_is_server_side and date_is_server_side:
                 break
 
             if offset >= total:
                 break
             time.sleep(REQUEST_DELAY)
 
+        filtered_total = total if country_is_server_side and date_is_server_side else matched
+        print(
+            f"  [{company}] matched {filtered_total} jobs for the configured country/date filters; "
+            f"scanned {scanned} postings; returning {len(results)}"
+        )
         return results
 
     def normalize_job(self, job: dict[str, Any], site_config: dict[str, Any]) -> dict[str, Any]:
@@ -77,12 +103,12 @@ class WorkdayPlatform:
         job_base = f"https://{site_config['tenant']}.{site_config['cluster']}.myworkdayjobs.com/{site}"
 
         return {
-            "id": str(uuid.uuid4()),
+            "id": external_path.rsplit("_", 1)[-1] or external_path,
             "job_url": f"{job_base}{external_path}",
             "title": job.get("title"),
             "company": company,
             "location": job.get("locationsText"),
-            "date_posted": job.get("postedOn"),
+            "date_posted": self._posted_date(job.get("postedOn")).isoformat() if self._posted_date(job.get("postedOn")) else job.get("postedOn"),
             "job_type": job.get("timeType"),
             "job_level": None,
             "job_function": None,
@@ -91,6 +117,34 @@ class WorkdayPlatform:
             "skills": None,
             "search_term": site_config.get("search_term", ""),
         }
+
+    @staticmethod
+    def _facet_id(data: dict[str, Any], parameter: str, labels: list[str]) -> str | None:
+        wanted = [label.casefold() for label in labels]
+        facet = next((item for item in data.get("facets", []) if item.get("facetParameter") == parameter), {})
+        for value in facet.get("values", []):
+            descriptor = (value.get("descriptor") or "").casefold()
+            if any(label == descriptor or label in descriptor for label in wanted):
+                return value.get("id")
+        return None
+
+    @staticmethod
+    def _date_facet_labels(days: int | None) -> list[str]:
+        if days == 1:
+            return ["posted today", "today", "last 24 hours", "past 24 hours", "1 day"]
+        if days == 7:
+            return ["last 7 days", "past 7 days", "week"]
+        return [f"last {days} days", f"past {days} days"] if days else []
+
+    @staticmethod
+    def _posted_date(value: str | None) -> date | None:
+        text = (value or "").casefold()
+        if "today" in text:
+            return date.today()
+        if "yesterday" in text:
+            return date.today() - timedelta(days=1)
+        match = re.search(r"(\d+)\s+days?\s+ago", text)
+        return date.today() - timedelta(days=int(match.group(1))) if match else None
 
     def _extract_field_from_html(self, html: str, field_label: str) -> str | None:
         """Extract a field value from HTML following a specific label pattern."""
