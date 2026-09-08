@@ -56,24 +56,27 @@ def run_pipeline(
     """
     all_rows = []
 
+    def fetch_site(site_cfg, platform_name, label):
+        print(f"Fetching {site_cfg['company']} ({label})...")
+        platform = get_platform(platform_name)
+        if not platform:
+            print(f"  ! [{site_cfg['company']}] unknown platform '{platform_name}'. Skipping.")
+            return []
+        try:
+            max_results = max_results_per_site or site_cfg.get("max_results")
+            return platform.fetch_jobs(site_cfg, max_results=max_results)
+        except Exception as exc:
+            print(f"  ! [{site_cfg['company']}] failed: {type(exc).__name__}: {exc}. Continuing.")
+            return []
+
     # Fetch Workday sites
     for site_cfg in WORKDAY_SITES:
-        print(f"Fetching {site_cfg['company']} (Workday)...")
-        platform = get_platform("workday")
-        if platform:
-            max_results = max_results_per_site or site_cfg.get("max_results")
-            all_rows.extend(platform.fetch_jobs(site_cfg, max_results=max_results))
+        all_rows.extend(fetch_site(site_cfg, "workday", "Workday"))
 
     # Fetch other sites
     for site_cfg in OTHER_SITES:
         platform_name = site_cfg.get("platform")
-        print(f"Fetching {site_cfg['company']} ({platform_name})...")
-        platform = get_platform(platform_name)
-        if platform:
-            max_results = max_results_per_site or site_cfg.get("max_results")
-            all_rows.extend(platform.fetch_jobs(site_cfg, max_results=max_results))
-        else:
-            print(f"  [{site_cfg['company']}] unknown platform '{platform_name}'. Skipping.")
+        all_rows.extend(fetch_site(site_cfg, platform_name, platform_name))
 
     df = pd.DataFrame(all_rows, columns=COLUMNS)
     print(f"\nTotal jobs collected: {len(df)}")
