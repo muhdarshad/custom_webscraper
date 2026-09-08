@@ -6,7 +6,6 @@ from .siemens import SiemensEnergyPlatform
 from .lufthansa import LufthansaPlatform
 from .alten import AltenPlatform
 from .bmw import BMWPlatform
-from .rolls_royce import RollsRoycePlatform
 from .bosch import BoschPlatform
 
 PLATFORMS = {
@@ -16,7 +15,6 @@ PLATFORMS = {
     "lufthansa": LufthansaPlatform(),
     "alten": AltenPlatform(),
     "bmw": BMWPlatform(),
-    "rolls_royce": RollsRoycePlatform(),
     "bosch": BoschPlatform(),
 }
 
