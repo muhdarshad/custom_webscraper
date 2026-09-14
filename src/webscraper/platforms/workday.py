@@ -28,7 +28,12 @@ class WorkdayPlatform:
 
         results = []
         offset = 0
-        applied_facets = {"locationCountry": [location_country]} if location_country else {}
+        applied_facets = {}
+        country_facet_param = "locationCountry"
+        date_facet_param = "startDate"
+
+        if location_country:
+            applied_facets[country_facet_param] = [location_country]
 
         if location_country_label or posted_within_days:
             bootstrap = requests.post(base_url, headers=HEADERS, json={
@@ -36,17 +41,19 @@ class WorkdayPlatform:
             }, timeout=15)
             bootstrap.raise_for_status()
             facet_data = bootstrap.json()
-            if location_country_label and not location_country:
-                location_country = self._facet_id(facet_data, "locationCountry", [location_country_label])
-                if location_country:
-                    applied_facets["locationCountry"] = [location_country]
-            date_labels = self._date_facet_labels(posted_within_days)
-            start_date = self._facet_id(facet_data, "startDate", date_labels)
-            if start_date:
-                applied_facets["startDate"] = [start_date]
 
-        country_is_server_side = bool(applied_facets.get("locationCountry"))
-        date_is_server_side = bool(applied_facets.get("startDate"))
+            if location_country_label and not location_country:
+                location_country, country_facet_param = self._find_country_facet(facet_data, location_country_label)
+                if location_country:
+                    applied_facets[country_facet_param] = [location_country]
+
+            date_labels = self._date_facet_labels(posted_within_days)
+            start_date, date_facet_param = self._find_date_facet(facet_data, date_labels)
+            if start_date:
+                applied_facets[date_facet_param] = [start_date]
+
+        country_is_server_side = country_facet_param in applied_facets
+        date_is_server_side = date_facet_param in applied_facets
         cutoff = date.today() - timedelta(days=posted_within_days) if posted_within_days else None
         scanned = matched = total = 0
 
@@ -94,6 +101,32 @@ class WorkdayPlatform:
             f"scanned {scanned} postings; returning {len(results)}"
         )
         return results
+
+    def _find_country_facet(self, facet_data: dict[str, Any], label: str) -> tuple[str | None, str]:
+        """Find country facet ID and parameter name from bootstrap data."""
+        for param in ("Country", "locationCountry"):
+            facet_id = self._facet_id(facet_data, param, [label])
+            if facet_id:
+                return facet_id, param
+        for facet in facet_data.get("facets", []):
+            if (facet.get("descriptor") or "").casefold() == "country":
+                facet_id = self._facet_id(facet_data, facet.get("facetParameter"), [label])
+                if facet_id:
+                    return facet_id, facet.get("facetParameter")
+        return None, "locationCountry"
+
+    def _find_date_facet(self, facet_data: dict[str, Any], labels: list[str]) -> tuple[str | None, str]:
+        """Find date facet ID and parameter name from bootstrap data."""
+        for param in ("startDate", "postedDate", "postingDate"):
+            facet_id = self._facet_id(facet_data, param, labels)
+            if facet_id:
+                return facet_id, param
+        for facet in facet_data.get("facets", []):
+            if "date" in (facet.get("descriptor") or "").casefold() or "posting" in (facet.get("facetParameter") or "").casefold():
+                facet_id = self._facet_id(facet_data, facet.get("facetParameter"), labels)
+                if facet_id:
+                    return facet_id, facet.get("facetParameter")
+        return None, "startDate"
 
     def normalize_job(self, job: dict[str, Any], site_config: dict[str, Any]) -> dict[str, Any]:
         """Map a raw Workday job posting to the canonical COLUMNS schema."""
