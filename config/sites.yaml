@@ -10,7 +10,7 @@ workday_sites:
     search_term: ""  # "" = all open roles; set a keyword to filter server-side
     max_results: 100  # cap results per run; set null for no limit
     location_country: "dcc5b7608d8644b3a93716604e78e995"  # Germany
-    posted_within_days: 1
+    posted_within_days: 2
 
   - company: "Rolls-Royce"
     tenant: "rollsroyce"
@@ -20,7 +20,7 @@ workday_sites:
     search_term: ""
     max_results: 100
     location_country_label: "Germany"
-    posted_within_days: 1
+    posted_within_days: 2
 
   # Example: Add more Workday-based companies here
   # - company: "Some Other Co"
@@ -39,7 +39,7 @@ other_sites:
     search_term: ""  # maps to SearchCriteria — "" = all open roles
     max_results: 100  # cap results per run; set null for no limit
     country_filter: "DE"  # Germany
-    posted_within_days: 1  # include postings from the configured rolling-day window
+    posted_within_days: 2  # include postings from the configured rolling-day window
 
   - company: "Siemens Energy"
     platform: "siemens_energy"
@@ -47,7 +47,7 @@ other_sites:
     search_term: ""
     max_results: 100
     country_filter: "964485"  # Germany filter value
-    posted_within_days: 1  # include postings from the configured rolling-day window
+    posted_within_days: 2  # include postings from the configured rolling-day window
 
   - company: "Lufthansa Group"
     platform: "lufthansa"
@@ -56,7 +56,7 @@ other_sites:
     search_term: ""
     max_results: 100
     country_filter: "Germany"
-    posted_within_days: 1
+    posted_within_days: 2
 
   - company: "ALTEN Consulting Services"
     platform: "alten"
@@ -65,7 +65,7 @@ other_sites:
     company_industry: "Engineering & IT Services"
     search_term: ""
     max_results: 100
-    posted_within_days: 1
+    posted_within_days: 2
 
   - company: "BMW Group"
     platform: "bmw"
@@ -74,7 +74,7 @@ other_sites:
     country_filter: "Germany"
     search_term: ""
     max_results: 100
-    posted_within_days: 1
+    posted_within_days: 2
 
   - company: "Bosch"
     platform: "bosch"
@@ -87,4 +87,4 @@ other_sites:
     language: "en"
     search_term: ""
     max_results: 100
-    posted_within_days: 1
+    posted_within_days: 2

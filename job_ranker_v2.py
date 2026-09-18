@@ -50,6 +50,8 @@ SKILL_PATTERNS = {
     "Microsoft Office": [word_pattern("microsoft office"), word_pattern("ms office"), word_pattern("office 365")],
     "SharePoint": [word_pattern("sharepoint")],
     "MATLAB": [word_pattern("matlab")],
+    "Quality" : [word_pattern("fmea"), word_pattern("six sigma"), word_pattern("8d")],
+    "German" : [word_pattern("german"), word_pattern("deutsch")]
 }
 
 
