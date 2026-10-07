@@ -90,7 +90,8 @@ def load_and_filter(input_csv: str | os.PathLike) -> pd.DataFrame:
         r"eu nationality", r"eu citizenship", r"european union nationality", r"eu-staatsbürgerschaft",
         r"eu passport required", r"five or more years of professional experience", r"sehr gute deutsch",
         r"5\+ years of experience", r"german language\s*[-:]\s*fluent", r"minimum 5 years of experience",
-        r"more than five years", r"five years of professional experience", r"deutsch mindestens c1",
+        r"more than five years", r"five years of professional experience", r"deutsch mindestens c1", r"nato or eu security clearance",
+        r"Deutsch auf Muttersprachlerniveau"
     ]
     df = df[~_series(df, "description").str.contains("|".join(excluded_requirements), case=False, regex=True)]
     return df.drop_duplicates(subset=["title", "company"], keep="first").reset_index(drop=True)
