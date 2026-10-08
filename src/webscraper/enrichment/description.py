@@ -15,7 +15,8 @@ def enrich_descriptions(df: pd.DataFrame, delay: float = ENRICH_DELAY) -> pd.Dat
     based on which platform the job_url belongs to. Mutates and returns
     the same DataFrame.
     """
-    rows_to_enrich = [idx for idx, row in df.iterrows() if not row.get("description")]
+    rows_to_enrich = [idx for idx, row in df.iterrows()
+                      if pd.isna(row.get("description")) or not row.get("description")]
     total = len(rows_to_enrich)
 
     if total == 0:
@@ -64,6 +65,11 @@ def enrich_descriptions(df: pd.DataFrame, delay: float = ENRICH_DELAY) -> pd.Dat
                 site_cfg = next((s for s in OTHER_SITES if s.get("platform") == "bosch"), None)
                 if platform and site_cfg:
                     result = platform.fetch_job_detail(url, site_cfg)
+            else:
+                site_cfg = next((s for s in OTHER_SITES if s.get("company") == row["company"]
+                                 and s.get("platform") in {"n3", "honeywell", "boeing", "everllence", "siemens_ag", "dhl"}), None)
+                if site_cfg:
+                    result = get_platform(site_cfg["platform"]).fetch_job_detail(url, site_cfg)
         except Exception as exc:
             print(f"    ! Description enrichment failed for {url}: {type(exc).__name__}: {exc}. Continuing.")
 
@@ -81,8 +87,11 @@ def enrich_descriptions(df: pd.DataFrame, delay: float = ENRICH_DELAY) -> pd.Dat
                 "company_industry",
             ]:
                 if result.get(field) is not None:
+                    if field in df and df[field].dtype.kind != "O":
+                        df[field] = df[field].astype(object)
                     df.at[idx, field] = result[field]
 
         time.sleep(delay)
 
     return df
+

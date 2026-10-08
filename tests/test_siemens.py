@@ -10,6 +10,14 @@ from src.webscraper.platforms.siemens import SiemensEnergyPlatform, SIEMENS_BASE
 class TestSiemensDateFiltering:
     """Tests for Siemens Energy 7-day date filtering."""
 
+    @pytest.fixture(autouse=True)
+    def fixed_today(self, monkeypatch):
+        class FixedDate(date):
+            @classmethod
+            def today(cls):
+                return cls(2026, 9, 4)
+        monkeypatch.setattr("src.webscraper.platforms.siemens.date", FixedDate)
+
     def setup_method(self):
         self.platform = SiemensEnergyPlatform()
         self.site_config = {
