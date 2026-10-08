@@ -55,6 +55,23 @@ SKILL_PATTERNS = {
 }
 
 
+# ---------- APPROVED TITLE KEYWORDS ----------
+NOT_INTERESTED_PATTERNS = [
+    r"technician", r"techniker", r"prüfstandtechniker", r"inbetriebnahmetechniker",
+    r"verkäufer", r"sales[\s-]+assistant", r"postdoc", r"post[\s-]+doc", r"postdoctoral", r"postdoktorand",
+    r"ausbildung", r"duales[\s-]+studium", r"neuroscience", r"neurology", r"neuroimaging", r"neuropeptide",
+    r"bioinformatics", r"immunity", r"clinical[\s-]+science", r"civil", r"bauingenieur", r"geotechnik", r"tragwerksplanung",
+    r"uae[\s-]+nationals?", r"emiratis", r"professor", r"backend", r"full[\s-]+stack",
+    r"react[\s-]+native", r"web[\s-]+development", r"marketing", r"business[\s-]+development",
+]
+INTERESTED_PATTERNS = [
+    r"digitalisierung", r"reporting", r"aerospace", r"quality[\s-]+manager", r"data[\s-]+scientist",
+    r"business[\s-]+intelligence", r"bi", r"data[\s-]+analyst", r"datenanalyst", r"analytics",
+    r"quality", r"qualitäts\w*", r"mechanical", r"graduate",
+]
+NOT_INTERESTED_REGEX = re.compile(r"\b(?:" + "|".join(NOT_INTERESTED_PATTERNS) + r")\b", re.IGNORECASE)
+INTERESTED_REGEX = re.compile(r"\b(?:" + "|".join(INTERESTED_PATTERNS) + r")\b", re.IGNORECASE)
+
 def _series(df: pd.DataFrame, column: str) -> pd.Series:
     return df[column].fillna("").astype(str) if column in df else pd.Series("", index=df.index, dtype=str)
 
@@ -64,6 +81,9 @@ def load_and_filter(input_csv: str | os.PathLike) -> pd.DataFrame:
     missing = {"title", "company"} - set(df.columns)
     if missing:
         raise ValueError(f"Input CSV is missing required columns: {', '.join(sorted(missing))}")
+
+    # Approved title exclusions take precedence over interest matches.
+    df = df[~_series(df, "title").str.contains(NOT_INTERESTED_REGEX)].copy()
 
     job_type = _series(df, "job_type").str.lower().str.replace(r"[^a-z]", "", regex=True)
     df = df[(job_type == "") | job_type.str.contains("fulltime")]
@@ -214,6 +234,9 @@ def export_excel(df: pd.DataFrame, output_path: str | os.PathLike) -> None:
         "Industry Match (0-10)": df["industry_score"], "Location (0-10)": df["location_score"],
         "Contract (0-10)": df["contract_score"], "Total Score (0-80)": df["total_score"].round(1),
         "Job URL": _series(df, "job_url"),
+        "Link": [f'=HYPERLINK(O{row},"Link")' if url.strip() else ""
+                 for row, url in enumerate(_series(df, "job_url"), start=2)],
+        "status": _series(df, "title").apply(lambda title: "likely interested" if INTERESTED_REGEX.search(title) else ""),
     })
     workbook = openpyxl.Workbook()
     sheet = workbook.active
@@ -230,14 +253,15 @@ def export_excel(df: pd.DataFrame, output_path: str | os.PathLike) -> None:
     for row_index, row in enumerate(output.itertuples(index=False), 2):
         for column, value in enumerate(row, 1):
             cell = sheet.cell(row_index, column, value)
-            cell.font, cell.border = Font(name="Arial", size=10), border
+            cell.font = Font(name="Arial", size=10, color="0563C1", underline="single") if column == 16 and value else Font(name="Arial", size=10)
+            cell.border = border
             cell.alignment = Alignment(vertical="top", wrap_text=column in {2, 8, 15})
             if row_index <= 11:
                 cell.fill = top_fill
 
     for column in ["I", "J", "K", "L", "M", "N"]:
         sheet.conditional_formatting.add(f"{column}2:{column}{len(output) + 1}", ColorScaleRule(start_type="min", start_color="FF0000", end_type="max", end_color="00FF00"))
-    widths = [6, 40, 22, 28, 12, 16, 24, 38, 12, 12, 14, 12, 12, 12, 48]
+    widths = [6, 40, 22, 28, 12, 16, 24, 38, 12, 12, 14, 12, 12, 12, 48, 10, 22]
     for index, width in enumerate(widths, 1):
         sheet.column_dimensions[openpyxl.utils.get_column_letter(index)].width = width
     sheet.freeze_panes = "A2"
@@ -246,6 +270,10 @@ def export_excel(df: pd.DataFrame, output_path: str | os.PathLike) -> None:
     methodology = workbook.create_sheet("Methodology")
     lines = [
         "Scoring Methodology", "", "Filters: full-time or blank job type; excluded unrelated, student, internship, senior/lead, and restrictive-language roles; title/company duplicates removed.",
+        "Approved not-interested keywords exclude matching titles before the existing filters; exclusions take precedence.",
+        "Approved interested keywords mark retained matching titles as likely interested in status; other statuses are blank.",
+        "Keywords ignore case and use word boundaries; phrases allow spaces/hyphens. Qualitäts matches word suffixes.",
+        "The Link column uses HYPERLINK to reference each row's Job URL in column O.",
         "Skills & Role Fit (0-40): up to 40 points for three or more matching profile skills, adjusted by seniority.",
         "Language (0-10): English/no German requirement = 10; ambiguous German requirement = 7; fluent German required = 0.",
         "Industry (0-10): aerospace = 10; automotive = 9; research = 8; mechanical = 7; energy = 6; other = 4.",
