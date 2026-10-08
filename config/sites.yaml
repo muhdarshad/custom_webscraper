@@ -69,8 +69,64 @@ other_sites:
 
   - company: "BMW Group"
     platform: "bmw"
-    api_url: "https://www.bmwgroup.jobs/en/_jcr_content/main/layoutcontainer_5337/jobfinder30.jobfinder_table.content.html"
+    api_url: "https://www.bmwgroup.jobs/de/en/_jcr_content/main/layoutcontainer_5337/jobfinder30.jobfinder_table.content.html"
     company_industry: "Automotive"
+    country_filter: "Germany"
+    search_term: ""
+    max_results: 100
+    posted_within_days: 1
+
+  - company: "N3 Engine Overhaul Services"
+    platform: "n3"
+    feed_url: "https://karriere.n3eos.com/rss_generator-rss0.php?unit=n3eos&lang=de"
+    company_industry: "Aerospace & Defense"
+    country_filter: "Germany"
+    search_term: ""
+    max_results: 100
+    posted_within_days: 1
+
+  - company: "Honeywell"
+    platform: "honeywell"
+    detail_base_url: "https://careers.honeywell.com/en/sites/Honeywell/job"
+    company_industry: "Industrial Technology & Aerospace"
+    country_filter: "Germany"
+    search_term: ""
+    max_results: 100
+    posted_within_days: 1
+
+  - company: "Boeing"
+    platform: "boeing"
+    search_url: "https://jobs.boeing.com/location/germany-jobs/185/2921044/2"
+    company_industry: "Aerospace & Defense"
+    country_filter: "Germany"
+    search_term: ""
+    max_results: 100
+    posted_within_days: 1
+
+  - company: "Everllence"
+    platform: "everllence"
+    search_url: "https://jobs.everllence.com/search/"
+    company_industry: "Energy & Marine Engineering"
+    country_filter: "Germany"
+    search_term: ""
+    max_results: 100
+    posted_within_days: 1
+
+  - company: "Siemens AG"
+    platform: "siemens_ag"
+    search_url: "https://jobs.siemens.com/en_US/externaljobs/SearchJobs"
+    country_id: "812132"
+    company_industry: "Industrial Technology"
+    country_filter: "Germany"
+    search_term: ""
+    max_results: 100
+    posted_within_days: 1
+
+  - company: "DHL"
+    platform: "dhl"
+    api_url: "https://careers.dhl.com/widgets"
+    detail_base_url: "https://careers.dhl.com/global/en/job"
+    company_industry: "Logistics"
     country_filter: "Germany"
     search_term: ""
     max_results: 100
@@ -88,3 +144,4 @@ other_sites:
     search_term: ""
     max_results: 100
     posted_within_days: 1
+

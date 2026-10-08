@@ -1,13 +1,10 @@
-<<<<<<< HEAD
-# custom_webscraper
-=======
 # Career Web Scraper
 
-A modular Python scraper for collecting job postings from career sites. Currently supports Workday-based sites and Mercedes-Benz (SuccessFactors), with a pluggable architecture for adding new platforms.
+A modular Python scraper for collecting job postings from career sites. Supports Workday, Mercedes-Benz, Siemens Energy, Lufthansa, ALTEN, Bosch, BMW, N3, Honeywell, Boeing, Everllence, Siemens AG, and DHL.
 
 ## Features
 
-- **Multi-platform support**: Workday, SuccessFactors (Mercedes-Benz), extensible for Greenhouse, Lever, etc.
+- **Multi-platform support**: public career APIs, feeds, and HTML portals
 - **Config-driven**: Add new Workday sites via YAML config — no code changes needed
 - **Canonical schema**: All sites normalized to a common 13-column format
 - **Two-pass enrichment**: Fetches full descriptions and job types via per-job detail calls
@@ -96,12 +93,12 @@ All jobs normalized to these columns:
 
 | Column | Description |
 |--------|-------------|
-| `id` | Unique UUID |
+| `id` | Source job identifier |
 | `job_url` | Direct link to job posting |
 | `title` | Job title |
 | `company` | Company name |
 | `location` | Job location |
-| `date_posted` | Posting date (relative text from source) |
+| `date_posted` | Publication date; new sources use YYYY-MM-DD |
 | `job_type` | Full time, Contract, etc. |
 | `job_level` | Entry, Senior, Director, etc. |
 | `job_function` | Engineering, Sales, etc. |
@@ -109,6 +106,28 @@ All jobs normalized to these columns:
 | `company_industry` | Industry category |
 | `skills` | Comma-separated matched keywords |
 | `search_term` | Filter used for this query |
+
+## Germany career sources
+
+The following sources run automatically through `main.py`, including description enrichment and ranking. BMW already existed and now uses its Germany job finder endpoint. Siemens AG is separate from Siemens Energy.
+
+| Company | Platform key | Extraction |
+|---|---|---|
+| BMW Group | `bmw` | Germany AEM listing endpoint and HTML details |
+| N3 Engine Overhaul Services | `n3` | rexx Atom feed and JobPosting JSON-LD details |
+| Honeywell | `honeywell` | Oracle Recruiting listing and detail APIs |
+| Boeing | `boeing` | Germany TalentBrew listings and JobPosting JSON-LD details |
+| Everllence | `everllence` | SuccessFactors listings and HTML detail metadata |
+| Siemens AG | `siemens_ag` | Germany Avature listings and HTML details |
+| DHL | `dhl` | Phenom country-filtered search API and JobPosting JSON-LD details |
+
+All seven are configured for Germany with `max_results: 100` and the existing rolling `posted_within_days: 1` window. Set that value to `7` for the last seven days, or `null` to include all publication dates. Missing or invalid dates are excluded when a date window is active. A result cap applies after filtering, so a source may legitimately return zero jobs.
+
+The new adapters and BMW reuse the pipeline's title exclusions before detail requests. BMW, Honeywell, Boeing, and DHL defer descriptions to enrichment. N3, Everllence, and Siemens AG fetch eligible details during collection because publication dates or country metadata are unavailable in their listings. Consequently, `--no-enrich` skips the later enrichment pass but does not eliminate those metadata requests. N3's feed update timestamp is not treated as an original publication date.
+
+The adapters use the existing Python dependencies; no browser installation or Firecrawl account is required. Career-site API and HTML contracts can change. Fetch failures are reported, and the pipeline continues with the remaining sources.
+
+Run the offline regression checks with `python -m pytest -q` after installing pytest. Tests cover title and country filtering, publication dates, pagination, enrichment dispatch, and caps after filtering. Live discovery was checked against all seven portals; the tests do not make network requests.
 
 ## Adding New Platforms
 
@@ -138,9 +157,9 @@ abc123,https://.../job/123,Design Engineer,Airbus,Wichita KS,Posted Today,Full t
 - Workday detail fetching uses the public `/wday/cxs/{tenant}/{site}/job/{path}` endpoint (no auth required)
 - Mercedes-Benz detail pages are HTML-scraped; CSS selectors may need adjustment if the site changes
 - Skills extraction is simple keyword matching — not NLP
-- Respects `robots.txt` and uses polite delays; adjust `REQUEST_DELAY` in config if needed
+- Uses request delays; adjust `REQUEST_DELAY` in config if needed
 
 ## License
 
 MIT
->>>>>>> 4efb61c (Initial project upload)
+

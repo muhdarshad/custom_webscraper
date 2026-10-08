@@ -10,6 +10,7 @@ from bs4 import BeautifulSoup
 
 from ..config import HEADERS, REQUEST_DELAY
 from ..utils import strip_html
+from .career import candidate
 
 
 BMW_BASE_URL = "https://www.bmwgroup.jobs"
@@ -32,7 +33,10 @@ class BMWPlatform:
         session.headers.update(BMW_HEADERS)
 
         while True:
-            response = session.get(site_config["api_url"], params={"rowIndex": row_index, "blockCount": page_size}, timeout=20)
+            params = {"rowIndex": row_index, "blockCount": page_size}
+            if site_config.get("country_filter") == "Germany":
+                params["filterSearch"] = "location_DE"
+            response = session.get(site_config["api_url"], params=params, timeout=20)
             response.raise_for_status()
             soup = BeautifulSoup(response.text, "html.parser")
             wrappers = soup.select(".grp-jobfinder__wrapper")
@@ -47,13 +51,10 @@ class BMWPlatform:
                     page_dates.append(posted)
                 if cutoff and (not posted or posted < cutoff):
                     continue
-
-                detail = self.fetch_job_detail(raw["job_url"], session)
-                country = (detail.pop("_country", None) or "").casefold()
-                if site_config.get("country_filter") and country != site_config["country_filter"].casefold():
+                if not raw.get("job_url") or not candidate(raw.get("title"), site_config):
                     continue
-
-                raw.update({key: value for key, value in detail.items() if value is not None})
+                if site_config.get("country_filter") == "Germany":
+                    raw["location"] = ", ".join(filter(None, (raw.get("location"), "Germany")))
                 results.append(self.normalize_job(raw, site_config))
                 if max_results and len(results) >= max_results:
                     return results[:max_results]
@@ -62,7 +63,7 @@ class BMWPlatform:
             total_node = soup.select_one(".grp-jobfinder__table[data-counter]")
             total = int(total_node.get("data-counter", 0)) if total_node else 0
             print(f"  [{site_config['company']}] fetched {min(row_index, total or row_index)} / {total or '?'}")
-            if row_index >= total or (cutoff and page_dates and max(page_dates) < cutoff):
+            if (total and row_index >= total) or (cutoff and page_dates and max(page_dates) < cutoff):
                 break
             time.sleep(REQUEST_DELAY)
 
@@ -79,7 +80,7 @@ class BMWPlatform:
             "title": attrs.get("data-job-title"),
             "location": attrs.get("data-job-location"),
             "date_posted": attrs.get("data-posting-date"),
-            "job_type": attrs.get("data-job-type"),
+            "job_level": attrs.get("data-job-type"),
             "job_function": attrs.get("data-job-field"),
         }
 
@@ -119,7 +120,7 @@ class BMWPlatform:
             "id": value(soup.select_one('.grp-jobdescription__jobid')),
             "title": value(soup.select_one('h1 .cmp-title__text-title1')),
             "location": ", ".join(filter(None, (value(city), value(country)))),
-            "date_posted": value(soup.select_one('[itemprop="datePosted"]')),
+            "date_posted": self._iso_date(value(soup.select_one('[itemprop="datePosted"]'))),
             "job_type": value(soup.select_one('.grp-jobdescription__jobType')) or value(soup.select_one('[itemprop="employmentType"]')),
             "job_function": value(soup.select_one('.grp-jobdescription__jobField')),
             "description": strip_html(str(soup.select_one('[itemprop="description"]') or "")),
@@ -138,4 +139,5 @@ class BMWPlatform:
     def _iso_date(cls, value: str | None) -> str | None:
         parsed = cls._parse_date(value)
         return parsed.isoformat() if parsed else value
+
 
