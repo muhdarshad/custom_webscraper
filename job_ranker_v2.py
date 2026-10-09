@@ -233,10 +233,11 @@ def export_excel(df: pd.DataFrame, output_path: str | os.PathLike) -> None:
         "Skill Fit (0-40)": df["skill_score"].round(1), "Language (0-10)": df["language_score"],
         "Industry Match (0-10)": df["industry_score"], "Location (0-10)": df["location_score"],
         "Contract (0-10)": df["contract_score"], "Total Score (0-80)": df["total_score"].round(1),
-        "Job URL": _series(df, "job_url"),
+        "Job URL": _series(df, "job_url"),        
         "Link": [f'=HYPERLINK(O{row},"Link")' if url.strip() else ""
                  for row, url in enumerate(_series(df, "job_url"), start=2)],
         "status": _series(df, "title").apply(lambda title: "likely interested" if INTERESTED_REGEX.search(title) else ""),
+        "Job Description": _series(df, "description"),
     })
     workbook = openpyxl.Workbook()
     sheet = workbook.active
@@ -265,6 +266,7 @@ def export_excel(df: pd.DataFrame, output_path: str | os.PathLike) -> None:
     for index, width in enumerate(widths, 1):
         sheet.column_dimensions[openpyxl.utils.get_column_letter(index)].width = width
     sheet.freeze_panes = "A2"
+    sheet.column_dimensions["R"].hidden = True
     sheet.auto_filter.ref = sheet.dimensions
 
     methodology = workbook.create_sheet("Methodology")
