@@ -114,7 +114,8 @@ def load_and_filter(input_csv: str | os.PathLike) -> pd.DataFrame:
         r"Deutsch auf Muttersprachlerniveau"
     ]
     df = df[~_series(df, "description").str.contains("|".join(excluded_requirements), case=False, regex=True)]
-    return df.drop_duplicates(subset=["title", "company"], keep="first").reset_index(drop=True)
+    keys = _series(df, "title").str.strip().str.casefold() + "|" + _series(df, "company").str.strip().str.casefold()
+    return df.loc[~keys.duplicated()].reset_index(drop=True)
 
 
 def combined_text(row: pd.Series) -> str:
@@ -214,7 +215,10 @@ def rank_dataframe(input_csv: str | os.PathLike, output_dir: str | os.PathLike =
     df["location_score"] = _series(df, "location").apply(location_score)
     df["contract_score"] = df.apply(contract_score, axis=1)
     df["total_score"] = df[["skill_score", "language_score", "industry_score", "location_score", "contract_score"]].sum(axis=1)
-    return df.sort_values("total_score", ascending=False).reset_index(drop=True)
+    df = df.sort_values("total_score", ascending=False, kind="stable").reset_index(drop=True)
+    df["source"] = _series(df, "source").replace("", "CS")
+    df["serial"] = df["source"] + "_" + (df.groupby("source").cumcount() + 1).astype(str).str.zfill(2)
+    return df
 
 
 def next_output_path(output_dir: str | os.PathLike) -> Path:
@@ -238,6 +242,7 @@ def export_excel(df: pd.DataFrame, output_path: str | os.PathLike) -> None:
                  for row, url in enumerate(_series(df, "job_url"), start=2)],
         "status": _series(df, "title").apply(lambda title: "likely interested" if INTERESTED_REGEX.search(title) else ""),
         "Job Description": _series(df, "description"),
+        "Serial": _series(df, "serial"), "Source": _series(df, "source"), "Website": _series(df, "source_site"),
     })
     workbook = openpyxl.Workbook()
     sheet = workbook.active
@@ -267,6 +272,8 @@ def export_excel(df: pd.DataFrame, output_path: str | os.PathLike) -> None:
         sheet.column_dimensions[openpyxl.utils.get_column_letter(index)].width = width
     sheet.freeze_panes = "A2"
     sheet.column_dimensions["R"].hidden = True
+    for column, width in {"S": 12, "T": 10, "U": 32}.items():
+        sheet.column_dimensions[column].width = width
     sheet.auto_filter.ref = sheet.dimensions
 
     methodology = workbook.create_sheet("Methodology")
@@ -281,6 +288,7 @@ def export_excel(df: pd.DataFrame, output_path: str | os.PathLike) -> None:
         "Industry (0-10): aerospace = 10; automotive = 9; research = 8; mechanical = 7; energy = 6; other = 4.",
         "Location (0-10): Bavaria = 10; NRW/Hesse/Baden-Württemberg = 8; selected major cities = 6; other Germany = 4; outside Germany = 0.",
         "Contract (0-10): full-time/unlimited = 10; fixed-term = 5; part-time = 0.",
+        "Serial counts each source separately (LS_01 / CS_01); Rank orders all retained jobs together. Website records the collecting source.",
         "The ten highest-ranked jobs are highlighted. Score columns use red-to-green colour scales.",
     ]
     for row, line in enumerate(lines, 1):
@@ -310,3 +318,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

@@ -1,5 +1,6 @@
 """ALTEN Consulting Services platform scraper."""
 
+import logging
 import json
 import re
 import time
@@ -59,7 +60,7 @@ class AltenPlatform:
 
             offset += len(postings)
             total = int(data.get("cnt") or data.get("total") or 0)
-            print(f"  [{site_config['company']}] fetched {min(offset, total)} / {total}")
+            logging.getLogger(__name__).info(f"  [{site_config['company']}] fetched {min(offset, total)} / {total}")
             if not total or offset >= total:
                 break
             time.sleep(REQUEST_DELAY)
@@ -128,3 +129,4 @@ class AltenPlatform:
     def _html_description(soup: BeautifulSoup) -> str | None:
         container = soup.select_one(".job-profile")
         return strip_html(str(container)) if container else None
+

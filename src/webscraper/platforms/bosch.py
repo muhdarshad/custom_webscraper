@@ -1,5 +1,6 @@
 """Bosch careers API scraper."""
 
+import logging
 import json
 import re
 import time
@@ -45,7 +46,7 @@ class BoschPlatform:
                     return results[:max_results]
 
             total = int((result.get("meta") or [{}])[0].get("count", 0))
-            print(f"  [{site_config['company']}] fetched {min(page * page_size, total)} / {total}")
+            logging.getLogger(__name__).info(f"  [{site_config['company']}] fetched {min(page * page_size, total)} / {total}")
             if page * page_size >= total or (cutoff and page_dates and max(page_dates) < cutoff):
                 break
             page += 1
@@ -115,4 +116,5 @@ class BoschPlatform:
             return date.fromisoformat((value or "")[:10])
         except ValueError:
             return None
+
 

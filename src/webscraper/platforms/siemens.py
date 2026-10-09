@@ -1,5 +1,6 @@
 """Siemens Energy platform scraper."""
 
+import logging
 import re
 import time
 import requests
@@ -95,7 +96,7 @@ class SiemensEnergyPlatform:
                         results.append(merged_job)
                         page_jobs += 1
 
-            print(f"  [{company}] fetched {len(results)} jobs (page offset {offset})")
+            logging.getLogger(__name__).info(f"  [{company}] fetched {len(results)} jobs (page offset {offset})")
 
             if max_results and len(results) >= max_results:
                 results = results[:max_results]

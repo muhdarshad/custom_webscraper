@@ -1,5 +1,6 @@
 """BMW Group careers scraper."""
 
+import logging
 import time
 from datetime import date, datetime, timedelta
 from typing import Any
@@ -62,7 +63,7 @@ class BMWPlatform:
             row_index += len(wrappers)
             total_node = soup.select_one(".grp-jobfinder__table[data-counter]")
             total = int(total_node.get("data-counter", 0)) if total_node else 0
-            print(f"  [{site_config['company']}] fetched {min(row_index, total or row_index)} / {total or '?'}")
+            logging.getLogger(__name__).info(f"  [{site_config['company']}] fetched {min(row_index, total or row_index)} / {total or '?'}")
             if (total and row_index >= total) or (cutoff and page_dates and max(page_dates) < cutoff):
                 break
             time.sleep(REQUEST_DELAY)
@@ -139,5 +140,6 @@ class BMWPlatform:
     def _iso_date(cls, value: str | None) -> str | None:
         parsed = cls._parse_date(value)
         return parsed.isoformat() if parsed else value
+
 
 

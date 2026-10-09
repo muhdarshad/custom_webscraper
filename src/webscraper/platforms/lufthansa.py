@@ -1,5 +1,6 @@
 """Lufthansa Group careers platform scraper."""
 
+import logging
 import json
 import re
 import time
@@ -89,7 +90,7 @@ class LufthansaPlatform:
                 break
             time.sleep(REQUEST_DELAY)
 
-        print(f"  [{site_config['company']}] matched {matched} Germany jobs posted since {cutoff}; scanned {scanned} date-filtered postings; returning {len(results)}")
+        logging.getLogger(__name__).info(f"  [{site_config['company']}] matched {matched} Germany jobs posted since {cutoff}; scanned {scanned} date-filtered postings; returning {len(results)}")
         return results
 
     def normalize_job(self, item: dict[str, Any], site_config: dict[str, Any]) -> dict[str, Any]:
@@ -136,3 +137,4 @@ class LufthansaPlatform:
             "title": strip_html(str(soup.select_one("#jobad-container h1"))) if soup.select_one("#jobad-container h1") else None,
             "description": strip_html(str(container)) if container else None,
         }
+
