@@ -7,7 +7,7 @@ from ..config import SKILL_KEYWORDS
 
 def extract_skills(description: str | None, keywords: list[str] = None) -> str | None:
     """Extract known skill keywords from job description."""
-    if not description:
+    if pd.isna(description) or not description:
         return None
     if keywords is None:
         keywords = SKILL_KEYWORDS

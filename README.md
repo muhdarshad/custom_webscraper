@@ -163,3 +163,50 @@ abc123,https://.../job/123,Design Engineer,Airbus,Wichita KS,Posted Today,Full t
 
 MIT
 
+
+
+## Combined LS + CS run
+
+`python main.py` now runs the company portals and LS job boards, writes one combined CSV,
+and uses `job_ranker_v2.py` once to produce one ranked Excel workbook.
+Install from the repository root with `python -m pip install -r requirements.txt`.
+Python 3.10+ is required. The local JobSpy fork from the uploaded LS project is preserved
+under `vendor/JobSpy`, including its license; virtual environments, notebooks, and old outputs are not copied.
+
+```bash
+python main.py --workers 4
+python main.py --no-ls                  # company portals only
+python main.py --workers 1 --no-ls      # sequential company portals
+python main.py --ls-config config/jobspy.yaml --config config/sites.yaml
+```
+
+Company portals run in up to four independent threads by default. Each worker fetches,
+filters, and enriches one portal, so different portals overlap while each portal's existing
+request delays remain intact. LS has one separate worker: search terms/pages stay serial,
+with the notebook's random 5–12 second pause after nonempty calls and failures.
+JobSpy still searches its different boards concurrently within each batch, as in LS.
+LinkedIn's internal page/detail delays remain in the bundled fork. Delays reduce request
+frequency but cannot guarantee that a board will never block requests.
+
+Edit `config/jobspy.yaml` for the original 14 search terms, Germany location, LinkedIn/Indeed/Google,
+two pages of 20 results, 8-hour window, Google's original 3-day search text, and pause range.
+`--max-results` controls company portals; LS pagination is controlled separately in its YAML.
+`--no-enrich` also disables LinkedIn description requests; other boards can still return descriptions.
+Programmatic `run_pipeline()` keeps company-only behavior unless `include_ls=True` is passed.
+
+The workbook retains global numeric Rank and adds Serial (`LS_01`, `CS_01`, etc.), Source,
+and Website columns. Serials count each source independently in final score order and restart
+on each export. LS includes all three boards. Source job IDs are preserved in the combined CSV.
+Duplicate titles/companies are normalized for case and surrounding whitespace, with the first
+configured company portal preferred over LS. Existing ranking rules and latest-export history
+filtering apply to the combined dataset. Jobs retained in this workbook become the next run's
+history, as before; earlier standalone LS exports are not automatically imported.
+
+The terminal shows a spinner during listings, bars for description enrichment/LS batches,
+and a final per-website table with returned rows, rows after title exclusions, ranked/new rows,
+and likely-interested rows. Likely interested uses the existing title keyword rule, not a score threshold.
+Returned counts include repeat LS searches and reflect any filters already inside a portal adapter;
+ranked/new counts also apply final filters, current-run deduplication, and latest-export history.
+`--no-progress` disables animation. Errors are reported and other sources continue.
+
+Run offline regressions with `python -m pytest -q` (install pytest separately).

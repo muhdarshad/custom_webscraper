@@ -1,5 +1,6 @@
 """Mercedes-Benz (SuccessFactors) platform scraper."""
 
+import logging
 import json
 import time
 import uuid
@@ -91,7 +92,7 @@ class MercedesPlatform:
 
             total = data.get("SearchResult", {}).get("SearchResultCountAll") or 0
             first_item_idx += 20
-            print(f"  [{company}] fetched {min(first_item_idx - 1, total)} / {total}"
+            logging.getLogger(__name__).info(f"  [{company}] fetched {min(first_item_idx - 1, total)} / {total}"
                   + (f" (capped at {max_results})" if max_results else ""))
 
             if max_results and len(results) >= max_results:

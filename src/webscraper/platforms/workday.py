@@ -1,5 +1,6 @@
 """Workday platform scraper."""
 
+import logging
 import re
 import time
 import requests
@@ -96,7 +97,7 @@ class WorkdayPlatform:
             time.sleep(REQUEST_DELAY)
 
         filtered_total = total if country_is_server_side and date_is_server_side else matched
-        print(
+        logging.getLogger(__name__).info(
             f"  [{company}] matched {filtered_total} jobs for the configured country/date filters; "
             f"scanned {scanned} postings; returning {len(results)}"
         )
@@ -220,3 +221,4 @@ class WorkdayPlatform:
             "job_level": job_level,
             "job_function": job_function,
         }
+
