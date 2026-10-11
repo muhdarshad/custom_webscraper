@@ -81,6 +81,7 @@ def enrich_descriptions(df: pd.DataFrame, delay: float = ENRICH_DELAY, workday_s
                 "company",
                 "location",
                 "date_posted",
+                "posted_at",
                 "job_type",
                 "job_level",
                 "job_function",
@@ -97,5 +98,3 @@ def enrich_descriptions(df: pd.DataFrame, delay: float = ENRICH_DELAY, workday_s
         time.sleep(delay)
 
     return df
-
-
