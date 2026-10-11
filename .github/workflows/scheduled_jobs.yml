@@ -53,8 +53,10 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Validate Python sources
-        run: python -m compileall automation src job_ranker_v2.py
+      - name: Validate Python sources and imports
+        run: |
+          python -m compileall automation src job_ranker_v2.py
+          python -c "import automation.scheduled_run; import job_ranker_v2; import src.webscraper.pipeline"
 
       - name: Select incremental or full-day mode
         id: run_mode
@@ -74,7 +76,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           PYTHONUNBUFFERED: '1'
         run: |
-          python automation/scheduled_run.py \
+          python -m automation.scheduled_run \
             --mode "${{ steps.run_mode.outputs.mode }}" \
             --state-dir .automation-state-repo/automation_state \
             --run-dir automation_run
