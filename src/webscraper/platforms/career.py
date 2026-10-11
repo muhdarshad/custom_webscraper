@@ -3,7 +3,7 @@
 import json
 import re
 from contextlib import nullcontext
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 import requests
 from bs4 import BeautifulSoup
@@ -35,6 +35,21 @@ def parse_date(value):
         except ValueError:
             pass
     return None
+
+
+def parse_timestamp(value):
+    """Return an ISO timestamp only when the source contains explicit clock time."""
+    value = str(value or "").strip()
+    if not value or not re.search(r"(?:T|\s)\d{1,2}:\d{2}", value):
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        try:
+            parsed = datetime.strptime(value, "%a %b %d %H:%M:%S UTC %Y").replace(tzinfo=timezone.utc)
+        except ValueError:
+            return None
+    return parsed.isoformat().replace("+00:00", "Z")
 
 
 def recent(value, config):
@@ -95,10 +110,12 @@ def posting_detail(soup):
     if isinstance(identifier, dict):
         identifier = identifier.get("value")
     employment = data.get("employmentType")
+    raw_posted = data.get("datePosted") or text(soup, '[itemprop="datePosted"]')
     return {
         "id": str(identifier) if identifier else None,
         "title": data.get("title") or text(soup, '[itemprop="title"]') or text(soup, "h1"),
-        "date_posted": data.get("datePosted") or text(soup, '[itemprop="datePosted"]'),
+        "date_posted": raw_posted,
+        "posted_at": parse_timestamp(raw_posted),
         "location": "; ".join(filter(None, locations)) or text(soup, '[itemprop="streetAddress"]'),
         "description": strip_html(data.get("description")) or text(soup, '[itemprop="description"]'),
         "job_type": ", ".join(employment) if isinstance(employment, list) else employment,
@@ -114,7 +131,9 @@ class CareerPlatform:
         job["id"] = str(raw_job["id"]) if raw_job.get("id") is not None else None
         posted = parse_date(raw_job.get("date_posted"))
         job.update(company=site_config["company"], company_industry=site_config.get("company_industry"),
-                   date_posted=posted.isoformat() if posted else None, search_term=site_config.get("search_term", ""))
+                   date_posted=posted.isoformat() if posted else None,
+                   posted_at=parse_timestamp(raw_job.get("posted_at")),
+                   search_term=site_config.get("search_term", ""))
         return job
 
     def fetch_job_detail(self, job_url, site_config=None, session=None):
@@ -124,4 +143,5 @@ class CareerPlatform:
             detail = posting_detail(BeautifulSoup(response.text, "html.parser"))
             posted = parse_date(detail.get("date_posted"))
             detail["date_posted"] = posted.isoformat() if posted else None
+            detail["posted_at"] = parse_timestamp(detail.get("posted_at"))
             return detail

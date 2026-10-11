@@ -76,6 +76,12 @@ def _series(df: pd.DataFrame, column: str) -> pd.Series:
     return df[column].fillna("").astype(str) if column in df else pd.Series("", index=df.index, dtype=str)
 
 
+def _freshness_series(df: pd.DataFrame) -> pd.Series:
+    exact = pd.to_datetime(_series(df, "posted_at").replace("", pd.NA), errors="coerce", utc=True)
+    dates = pd.to_datetime(_series(df, "date_posted").replace("", pd.NA), errors="coerce", utc=True)
+    return exact.fillna(dates)
+
+
 def load_and_filter(input_csv: str | os.PathLike) -> pd.DataFrame:
     df = pd.read_csv(input_csv)
     missing = {"title", "company"} - set(df.columns)
@@ -215,7 +221,9 @@ def rank_dataframe(input_csv: str | os.PathLike, output_dir: str | os.PathLike =
     df["location_score"] = _series(df, "location").apply(location_score)
     df["contract_score"] = df.apply(contract_score, axis=1)
     df["total_score"] = df[["skill_score", "language_score", "industry_score", "location_score", "contract_score"]].sum(axis=1)
-    df = df.sort_values("total_score", ascending=False, kind="stable").reset_index(drop=True)
+    df["_freshness"] = _freshness_series(df)
+    df = df.sort_values(["total_score", "_freshness"], ascending=[False, False], kind="stable", na_position="last").reset_index(drop=True)
+    df.drop(columns="_freshness", inplace=True)
     df["source"] = _series(df, "source").replace("", "CS")
     df["serial"] = df["source"] + "_" + (df.groupby("source").cumcount() + 1).astype(str).str.zfill(2)
     return df
@@ -232,13 +240,14 @@ def next_output_path(output_dir: str | os.PathLike) -> Path:
 def export_excel(df: pd.DataFrame, output_path: str | os.PathLike) -> None:
     output = pd.DataFrame({
         "Rank": range(1, len(df) + 1), "Title": _series(df, "title"), "Company": _series(df, "company"),
-        "Location": _series(df, "location"), "Job Type": _series(df, "job_type"), "Job Level": _series(df, "job_level"),
+        "Location": _series(df, "location"), "Date Posted": _series(df, "date_posted"), "Posted At": _series(df, "posted_at"),
+        "Job Type": _series(df, "job_type"), "Job Level": _series(df, "job_level"),
         "Industry": _series(df, "company_industry"), "Matched Skills": df["matched_skills"].apply(lambda skills: ", ".join(sorted(skills))),
         "Skill Fit (0-40)": df["skill_score"].round(1), "Language (0-10)": df["language_score"],
         "Industry Match (0-10)": df["industry_score"], "Location (0-10)": df["location_score"],
         "Contract (0-10)": df["contract_score"], "Total Score (0-80)": df["total_score"].round(1),
-        "Job URL": _series(df, "job_url"),        
-        "Link": [f'=HYPERLINK(O{row},"Link")' if url.strip() else ""
+        "Job URL": _series(df, "job_url"),
+        "Link": [f'=HYPERLINK(Q{row},"Link")' if url.strip() else ""
                  for row, url in enumerate(_series(df, "job_url"), start=2)],
         "status": _series(df, "title").apply(lambda title: "likely interested" if INTERESTED_REGEX.search(title) else ""),
         "Job Description": _series(df, "description"),
@@ -259,21 +268,19 @@ def export_excel(df: pd.DataFrame, output_path: str | os.PathLike) -> None:
     for row_index, row in enumerate(output.itertuples(index=False), 2):
         for column, value in enumerate(row, 1):
             cell = sheet.cell(row_index, column, value)
-            cell.font = Font(name="Arial", size=10, color="0563C1", underline="single") if column == 16 and value else Font(name="Arial", size=10)
+            cell.font = Font(name="Arial", size=10, color="0563C1", underline="single") if column == 18 and value else Font(name="Arial", size=10)
             cell.border = border
-            cell.alignment = Alignment(vertical="top", wrap_text=column in {2, 8, 15})
+            cell.alignment = Alignment(vertical="top", wrap_text=column in {2, 10, 17})
             if row_index <= 11:
                 cell.fill = top_fill
 
-    for column in ["I", "J", "K", "L", "M", "N"]:
+    for column in ["K", "L", "M", "N", "O", "P"]:
         sheet.conditional_formatting.add(f"{column}2:{column}{len(output) + 1}", ColorScaleRule(start_type="min", start_color="FF0000", end_type="max", end_color="00FF00"))
-    widths = [6, 40, 22, 28, 12, 16, 24, 38, 12, 12, 14, 12, 12, 12, 48, 10, 22]
+    widths = [6, 40, 22, 28, 12, 24, 12, 16, 24, 38, 12, 12, 14, 12, 12, 12, 48, 10, 22, 60, 12, 10, 32]
     for index, width in enumerate(widths, 1):
         sheet.column_dimensions[openpyxl.utils.get_column_letter(index)].width = width
     sheet.freeze_panes = "A2"
-    sheet.column_dimensions["R"].hidden = True
-    for column, width in {"S": 12, "T": 10, "U": 32}.items():
-        sheet.column_dimensions[column].width = width
+    sheet.column_dimensions["T"].hidden = True
     sheet.auto_filter.ref = sheet.dimensions
 
     methodology = workbook.create_sheet("Methodology")
@@ -282,12 +289,13 @@ def export_excel(df: pd.DataFrame, output_path: str | os.PathLike) -> None:
         "Approved not-interested keywords exclude matching titles before the existing filters; exclusions take precedence.",
         "Approved interested keywords mark retained matching titles as likely interested in status; other statuses are blank.",
         "Keywords ignore case and use word boundaries; phrases allow spaces/hyphens. Qualitäts matches word suffixes.",
-        "The Link column uses HYPERLINK to reference each row's Job URL in column O.",
+        "The Link column uses HYPERLINK to reference each row's Job URL in column Q.",
         "Skills & Role Fit (0-40): up to 40 points for three or more matching profile skills, adjusted by seniority.",
         "Language (0-10): English/no German requirement = 10; ambiguous German requirement = 7; fluent German required = 0.",
         "Industry (0-10): aerospace = 10; automotive = 9; research = 8; mechanical = 7; energy = 6; other = 4.",
         "Location (0-10): Bavaria = 10; NRW/Hesse/Baden-Württemberg = 8; selected major cities = 6; other Germany = 4; outside Germany = 0.",
         "Contract (0-10): full-time/unlimited = 10; fixed-term = 5; part-time = 0.",
+        "Jobs with equal Total Score are ordered by freshness: exact Posted At when available, otherwise Date Posted. Blank timestamps are not treated as older than their date.",
         "Serial counts each source separately (LS_01 / CS_01); Rank orders all retained jobs together. Website records the collecting source.",
         "The ten highest-ranked jobs are highlighted. Score columns use red-to-green colour scales.",
     ]
@@ -318,4 +326,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

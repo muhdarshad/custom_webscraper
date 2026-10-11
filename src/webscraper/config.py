@@ -19,6 +19,7 @@ COLUMNS = [
     "company",
     "location",
     "date_posted",
+    "posted_at",
     "job_type",
     "job_level",
     "job_function",

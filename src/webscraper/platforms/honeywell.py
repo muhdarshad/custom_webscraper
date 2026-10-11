@@ -5,7 +5,7 @@ from urllib.parse import urlparse
 
 from ..config import REQUEST_DELAY
 from ..utils import strip_html
-from .career import CareerPlatform, candidate, career_session, german, parse_date, recent
+from .career import CareerPlatform, candidate, career_session, german, parse_date, parse_timestamp, recent
 
 
 HONEYWELL_API = "https://ibqbjb.fa.ocs.oraclecloud.com/hcmRestApi/resources/latest"
@@ -56,6 +56,7 @@ class HoneywellPlatform(CareerPlatform):
             "id": raw["Id"], "title": raw.get("Title"),
             "job_url": f"{config.get('detail_base_url', 'https://careers.honeywell.com/en/sites/Honeywell/job')}/{raw['Id']}",
             "location": "; ".join(filter(None, locations)), "date_posted": raw.get("PostedDate") or raw.get("ExternalPostedStartDate"),
+            "posted_at": raw.get("ExternalPostedStartDate"),
             "job_type": raw.get("JobSchedule"), "job_level": raw.get("JobLevel") or raw.get("RequisitionType"),
             "job_function": raw.get("Category") or raw.get("JobFunction"),
         }
@@ -75,6 +76,7 @@ class HoneywellPlatform(CareerPlatform):
             )))
             posted = parse_date(job["date_posted"])
             job["date_posted"] = posted.isoformat() if posted else None
+            job["posted_at"] = parse_timestamp(job.get("posted_at"))
             return job
         finally:
             if session is None:
