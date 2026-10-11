@@ -11,6 +11,7 @@ import requests
 
 from ..config import HEADERS, REQUEST_DELAY
 from ..utils import strip_html
+from .career import parse_timestamp
 
 
 class BoschPlatform:
@@ -57,13 +58,15 @@ class BoschPlatform:
     def normalize_job(self, raw_job: dict[str, Any], site_config: dict[str, Any]) -> dict[str, Any]:
         location = raw_job.get("location", {})
         slug = raw_job.get("jobUrl") or raw_job.get("refNumber")
+        released = raw_job.get("releasedDate")
         return {
             "id": raw_job.get("refNumber") or raw_job.get("_id"),
             "job_url": f"{site_config['detail_base_url'].rstrip('/')}/{slug}",
             "title": raw_job.get("name"),
             "company": site_config["company"],
             "location": ", ".join(filter(None, (location.get("workLocation") or location.get("city"), "Germany"))),
-            "date_posted": (raw_job.get("releasedDate") or "")[:10] or None,
+            "date_posted": (released or "")[:10] or None,
+            "posted_at": parse_timestamp(released),
             "job_type": self._label(raw_job.get("working_hours")) or self._label(raw_job.get("type_of_contract")),
             "job_level": self._label(raw_job.get("positionType")),
             "job_function": self._label(raw_job.get("function")),
@@ -90,11 +93,13 @@ class BoschPlatform:
         sections = detail.get("jobAd", {}).get("sections", {})
         raw_description = " ".join((sections.get(key) or {}).get("text", "") for key in ("companyDescription", "jobDescription", "qualifications", "additionalInformation"))
         location = detail.get("location", {})
+        released = detail.get("releasedDate")
         return {
             "id": detail.get("refNumber"),
             "title": detail.get("name"),
             "location": location.get("fullLocation") or ", ".join(filter(None, (location.get("workLocation") or location.get("city"), "Germany"))),
-            "date_posted": (detail.get("releasedDate") or "")[:10] or None,
+            "date_posted": (released or "")[:10] or None,
+            "posted_at": parse_timestamp(released),
             "job_type": self._label(detail.get("typeOfEmployment")),
             "job_level": self._label(detail.get("experienceLevel")),
             "job_function": self._label(detail.get("function")),
@@ -116,5 +121,3 @@ class BoschPlatform:
             return date.fromisoformat((value or "")[:10])
         except ValueError:
             return None
-
-
