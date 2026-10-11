@@ -1,0 +1,94 @@
+name: Scheduled job search
+
+on:
+  schedule:
+    # Weekdays: new jobs every two hours between 07:00 and 18:00.
+    - cron: '7 7,9,11,13,15,17 * * 1-5'
+      timezone: 'Europe/Berlin'
+    # Weekends: new jobs every five hours in the same daytime window.
+    - cron: '7 7,12,17 * * 0,6'
+      timezone: 'Europe/Berlin'
+    # Every day: complete list of jobs discovered for the local day.
+    - cron: '7 19 * * *'
+      timezone: 'Europe/Berlin'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Run type for testing or an on-demand automated delivery'
+        required: true
+        default: incremental
+        type: choice
+        options:
+          - incremental
+          - daily
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scheduled-job-search
+  cancel-in-progress: false
+
+jobs:
+  scrape-rank-send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Check out application
+        uses: actions/checkout@v4
+
+      - name: Check out persistent automation state
+        uses: actions/checkout@v4
+        with:
+          ref: automation-state
+          path: .automation-state-repo
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Validate Python sources
+        run: python -m compileall automation src job_ranker_v2.py
+
+      - name: Select incremental or full-day mode
+        id: run_mode
+        shell: bash
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            echo "mode=${{ inputs.mode }}" >> "$GITHUB_OUTPUT"
+          elif [[ "${{ github.event.schedule }}" == "7 19 * * *" ]]; then
+            echo "mode=daily" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=incremental" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Scrape, rank and send to Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PYTHONUNBUFFERED: '1'
+        run: |
+          python automation/scheduled_run.py \
+            --mode "${{ steps.run_mode.outputs.mode }}" \
+            --state-dir .automation-state-repo/automation_state \
+            --run-dir automation_run
+
+      - name: Persist successful run state
+        shell: bash
+        run: |
+          cd .automation-state-repo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A automation_state
+          if git diff --cached --quiet; then
+            echo "No state changes to commit."
+          else
+            git commit -m "Update scheduled job state"
+            git push origin HEAD:automation-state
+          fi
