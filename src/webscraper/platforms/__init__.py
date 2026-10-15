@@ -13,6 +13,14 @@ from .boeing import BoeingPlatform
 from .everllence import EverllencePlatform
 from .siemens_ag import SiemensAGPlatform
 from .dhl import DHLPlatform
+from .mtu import MTUPlatform
+from .audi import AudiPlatform
+from .liebherr import LiebherrPlatform
+from .volkswagen import VolkswagenPlatform
+from .diehl import DiehlPlatform
+from .smartrecruiters import SmartRecruitersPlatform
+from .emirates import EmiratesPlatform
+from .man import MANPlatform
 
 PLATFORMS = {
     "workday": WorkdayPlatform(),
@@ -28,10 +36,19 @@ PLATFORMS = {
     "everllence": EverllencePlatform(),
     "siemens_ag": SiemensAGPlatform(),
     "dhl": DHLPlatform(),
+    "mtu": MTUPlatform(),
+    "audi": AudiPlatform(),
+    "liebherr": LiebherrPlatform(),
+    "volkswagen": VolkswagenPlatform(),
+    "diehl": DiehlPlatform(),
+    "smartrecruiters": SmartRecruitersPlatform(),
+    "emirates": EmiratesPlatform(),
+    "man": MANPlatform(),
 }
 
 
 def get_platform(platform_name: str):
     """Get platform scraper by name."""
     return PLATFORMS.get(platform_name)
+
 

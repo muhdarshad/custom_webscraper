@@ -22,6 +22,16 @@ workday_sites:
     location_country_label: "Germany"
     posted_within_days: 1
 
+  - company: "KION Group"
+    tenant: "kiongroup"
+    cluster: "wd3"
+    site: "KIONGroup"
+    company_industry: "Industrial Trucks & Supply Chain Solutions"
+    search_term: ""
+    max_results: 100
+    location_country_label: "Germany"
+    posted_within_days: 1
+
   # Example: Add more Workday-based companies here
   # - company: "Some Other Co"
   #   tenant: "xyz"
@@ -32,6 +42,80 @@ workday_sites:
   #   max_results: 50
 
 other_sites:
+  - company: "MTU Aero Engines"
+    platform: "mtu"
+    search_url: "https://www.mtu.de/careers/online-job-market/"
+    company_industry: "Aerospace & Defense"
+    country_filter: "Germany"
+    search_term: ""
+    max_results: 100
+    posted_within_days: 1
+
+  - company: "Audi"
+    platform: "audi"
+    api_url: "https://careers.audi.com/EREC_OPEN_DESTINATION/sap/opu/odata/sap/zaudi_ui_open_srv"
+    company_industry: "Automotive"
+    country_filter: "Germany"
+    search_term: ""
+    max_results: 100
+    posted_within_days: 1
+
+  - company: "Liebherr Aerospace"
+    platform: "liebherr"
+    search_url: "https://www.liebherr.com/en-de/careers/job-vacancies-3364212"
+    api_url: "https://www.liebherr.com/_api/app/job/list_page/en-de"
+    company_industry: "Aerospace"
+    country_filter: "Germany"
+    search_term: ""
+    max_results: 100
+    posted_within_days: 1
+
+  - company: "MAN Truck & Bus"
+    platform: "man"
+    api_url: "https://jobs.man.eu/services/recruiting/v1/jobs"
+    company_industry: "Commercial Vehicles"
+    country_filter: "Germany"
+    search_term: ""
+    max_results: 100
+    posted_within_days: 1
+
+  - company: "Volkswagen Group"
+    platform: "volkswagen"
+    search_url: "https://jobs.volkswagen-group.com/search/"
+    company_industry: "Automotive"
+    country_filter: "Germany"
+    search_term: ""
+    max_results: 100
+    posted_within_days: 1
+
+  - company: "Diehl Aviation"
+    platform: "diehl"
+    api_url: "https://new.diehl.com/career/en/vacancy/search-result"
+    company_industry: "Aerospace"
+    country_filter: "Germany"
+    search_term: ""
+    max_results: 100
+    posted_within_days: 1
+
+  - company: "Etihad Airways"
+    platform: "smartrecruiters"
+    tenant: "EtihadAirways5"
+    api_url: "https://api.smartrecruiters.com/v1/companies/EtihadAirways5/postings"
+    company_industry: "Aviation"
+    country_codes: ["DE", "AE"]
+    search_term: ""
+    max_results: 100
+    posted_within_days: 1
+
+  - company: "Emirates Group"
+    platform: "emirates"
+    api_url: "https://www.emiratesgroupcareers.com/api/v1/jobs"
+    company_industry: "Aviation"
+    countries: ["Germany", "United Arab Emirates"]
+    search_term: ""
+    max_results: 100
+    posted_within_days: 1
+
   - company: "Mercedes-Benz"
     platform: "mercedes_successfactors"
     api_url: "https://jobs.api.mercedes-benz.com/search"
@@ -144,4 +228,5 @@ other_sites:
     search_term: ""
     max_results: 100
     posted_within_days: 1
+
 
