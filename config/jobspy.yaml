@@ -2,11 +2,9 @@ enabled: true
 sites:
 - indeed
 - linkedin
-- google
 location: Germany
 country_indeed: Germany
 hours_old: 8
-google_days: 3
 results_per_page: 20
 pages_per_term: 2
 pause_seconds:
