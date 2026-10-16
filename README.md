@@ -210,3 +210,45 @@ ranked/new counts also apply final filters, current-run deduplication, and lates
 `--no-progress` disables animation. Errors are reported and other sources continue.
 
 Run offline regressions with `python -m pytest -q` (install pytest separately).
+
+## Additional company portals (October 2026)
+
+These sources are enabled in `config/sites.yaml` and join the same CS scraping,
+filtering, enrichment and ranking pipeline. Existing LS settings are unchanged.
+All nine sources use the existing rolling one-day setting; change each entry's
+`posted_within_days` to expand the window, or use YAML `null` for all open roles.
+An unknown publication date is excluded when a date window is enabled.
+
+| Source | Public data source | Geographic scope |
+| --- | --- | --- |
+| MTU Aero Engines | [Complete HTML inventory](https://www.mtu.de/careers/online-job-market/) and job-page JSON-LD | Germany |
+| Audi | [SAP OData JobSet](https://careers.audi.com/EREC_OPEN_DESTINATION/sap/opu/odata/sap/zaudi_ui_open_srv/JobSet?sap-client=200&sap-language=EN&$format=json), LocationSet hierarchy and individual JobSet records | Germany |
+| Liebherr Aerospace | [Job-list API](https://www.liebherr.com/_api/app/job/list_page/en-de/0/10?detailPageId=3364214), live country/facility facets and job-page JSON-LD | German aerospace facilities |
+| MAN Truck & Bus | [Public search API](https://jobs.man.eu/services/recruiting/v1/jobs), German/English inventories and HTML details | Verified German facilities |
+| Volkswagen Group | [Group portal](https://jobs.volkswagen-group.com/search/), country-filtered paginated tables and HTML details | Germany, across participating Group companies |
+| Diehl Aviation | [HTML search endpoint](https://new.diehl.com/career/en/vacancy/search-result?d=4&co%5B%5D=DE) and job details | Aviation division, Germany |
+| KION Group | [Workday KIONGroup](https://kiongroup.wd3.myworkdayjobs.com/en-US/KIONGroup), using the existing adapter | Germany |
+| Etihad Airways | [SmartRecruiters posting API](https://api.smartrecruiters.com/v1/companies/EtihadAirways5/postings) and individual postings | Germany and UAE |
+| Emirates Group | [Public jobs API](https://www.emiratesgroupcareers.com/api/v1/jobs?showAll=true), including descriptions | Germany and UAE |
+
+No Firecrawl dependency, credentials or copied browser tokens are needed at runtime.
+Title exclusions apply before extra detail requests wherever the listing provides a title.
+MTU and Liebherr need detail requests to obtain publication dates; other new adapters
+filter dates from listings first. Etihad release timestamps populate `posted_at`;
+date-only fields in the other new adapters leave it empty. Closing dates, start dates,
+webpage modification times and retrieval times are not substituted for posting dates.
+
+MAN's source does not expose country codes. Its city labels are checked against a
+German facility allowlist; foreign employing entities are excluded even when a city
+is incorrectly labelled (the live feed included a Dubai role labelled München).
+New unrecognized locations are logged and skipped. Add a verified label through the
+MAN entry's optional `germany_locations` list, or update the adapter's mapping.
+German and English inventories are both scanned, and posting IDs are deduplicated.
+Liebherr uses the public listing ID rather than the different internal JSON-LD ID.
+
+The offline portal regressions use captured response shapes with synthetic text:
+`python -m pytest tests/test_aviation_portals.py -q`.
+Live checks verified all nine sources and detail retrieval with a one-result cap.
+Audi and Volkswagen had no eligible one-day results during that check; repeating
+with the date window removed verified their listing and description paths.
+

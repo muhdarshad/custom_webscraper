@@ -68,7 +68,8 @@ def enrich_descriptions(df: pd.DataFrame, delay: float = ENRICH_DELAY, workday_s
                     result = platform.fetch_job_detail(url, site_cfg)
             else:
                 site_cfg = next((s for s in other_sites if s.get("company") == row["company"]
-                                 and s.get("platform") in {"n3", "honeywell", "boeing", "everllence", "siemens_ag", "dhl"}), None)
+                                 and s.get("platform") in {"n3", "honeywell", "boeing", "everllence", "siemens_ag", "dhl",
+                                                           "mtu", "audi", "liebherr", "volkswagen", "diehl", "smartrecruiters", "emirates", "man"}), None)
                 if site_cfg:
                     result = get_platform(site_cfg["platform"]).fetch_job_detail(url, site_cfg)
         except Exception as exc:
@@ -98,3 +99,4 @@ def enrich_descriptions(df: pd.DataFrame, delay: float = ENRICH_DELAY, workday_s
         time.sleep(delay)
 
     return df
+
