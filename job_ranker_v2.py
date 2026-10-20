@@ -13,6 +13,8 @@ import pandas as pd
 from openpyxl.formatting.rule import ColorScaleRule
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 
+from job_requirements import extract_requirements
+
 
 DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parent / "job_results"
 MIN_SKILL_DENOMINATOR = 3
@@ -213,6 +215,9 @@ def rank_dataframe(input_csv: str | os.PathLike, output_dir: str | os.PathLike =
     if df.empty:
         return df
 
+    requirements = pd.DataFrame(_series(df, "description").map(extract_requirements).tolist(), index=df.index)
+    for column in requirements:
+        df[column] = requirements[column]
     df["full_text"] = df.apply(combined_text, axis=1)
     df["matched_skills"] = df["full_text"].apply(find_skills)
     df["skill_score"] = df.apply(lambda row: min(len(row["matched_skills"]) / MIN_SKILL_DENOMINATOR, 1) * 40 * seniority_multiplier(row), axis=1)
@@ -252,6 +257,13 @@ def export_excel(df: pd.DataFrame, output_path: str | os.PathLike) -> None:
         "status": _series(df, "title").apply(lambda title: "likely interested" if INTERESTED_REGEX.search(title) else ""),
         "Job Description": _series(df, "description"),
         "Serial": _series(df, "serial"), "Source": _series(df, "source"), "Website": _series(df, "source_site"),
+        "Experience Required": _series(df, "experience_required"),
+        "Experience Min Years": df.get("experience_min_years", pd.Series(index=df.index, dtype=float)).astype(object).where(lambda s: s.notna(), None),
+        "Experience Requirement": _series(df, "experience_requirement"),
+        "Experience Evidence": _series(df, "experience_evidence"),
+        "German Required Level": _series(df, "german_required"),
+        "German Requirement": _series(df, "german_requirement"),
+        "German Evidence": _series(df, "german_evidence"),
     })
     workbook = openpyxl.Workbook()
     sheet = workbook.active
@@ -270,13 +282,13 @@ def export_excel(df: pd.DataFrame, output_path: str | os.PathLike) -> None:
             cell = sheet.cell(row_index, column, value)
             cell.font = Font(name="Arial", size=10, color="0563C1", underline="single") if column == 18 and value else Font(name="Arial", size=10)
             cell.border = border
-            cell.alignment = Alignment(vertical="top", wrap_text=column in {2, 10, 17})
+            cell.alignment = Alignment(vertical="top", wrap_text=column in {2, 10, 17} or column >= 24)
             if row_index <= 11:
                 cell.fill = top_fill
 
     for column in ["K", "L", "M", "N", "O", "P"]:
         sheet.conditional_formatting.add(f"{column}2:{column}{len(output) + 1}", ColorScaleRule(start_type="min", start_color="FF0000", end_type="max", end_color="00FF00"))
-    widths = [6, 40, 22, 28, 12, 24, 12, 16, 24, 38, 12, 12, 14, 12, 12, 12, 48, 10, 22, 60, 12, 10, 32]
+    widths = [6, 40, 22, 28, 12, 24, 12, 16, 24, 38, 12, 12, 14, 12, 12, 12, 48, 10, 22, 60, 12, 10, 32, 28, 14, 24, 65, 24, 24, 65]
     for index, width in enumerate(widths, 1):
         sheet.column_dimensions[openpyxl.utils.get_column_letter(index)].width = width
     sheet.freeze_panes = "A2"
@@ -298,6 +310,12 @@ def export_excel(df: pd.DataFrame, output_path: str | os.PathLike) -> None:
         "Jobs with equal Total Score are ordered by freshness: exact Posted At when available, otherwise Date Posted. Blank timestamps are not treated as older than their date.",
         "Serial counts each source separately (LS_01 / CS_01); Rank orders all retained jobs together. Website records the collecting source.",
         "The ten highest-ranked jobs are highlighted. Score columns use red-to-green colour scales.",
+        "Requirement extraction uses only the description and adds columns without changing existing filtering or scores.",
+        "Requirement status: required = explicit obligation; preferred = optional wording; stated = mentioned without explicit obligation; mixed / review = conflicting cues.",
+        "Not stated means no matching evidence, not no requirement. Evidence retains original clauses; multiple matches use |.",
+        "Experience Min Years is the largest stated/required numeric lower bound; preferred, negated and mixed clauses are excluded. Qualitative experience is never converted to years. Review evidence for alternative qualifications.",
+        "German wording remains descriptive; only explicitly written A1-C2 levels are reported as CEFR. Fluent/very good are not converted to CEFR.",
+        "This rule-based extraction can miss or mis-scope complex wording. Existing filters can remove jobs before extraction; these columns describe retained jobs only.",
     ]
     for row, line in enumerate(lines, 1):
         methodology.cell(row, 1, line).font = Font(name="Arial", bold=row == 1, size=14 if row == 1 else 10)
