@@ -33,5 +33,12 @@ htmlcov/
 
 # Environment
 .env
-.env.local~$*.xlsx
+.env.local
 ~$*.xlsx
+
+# Ranked job results (local output)
+job_results/
+*.xlsx
+
+# Playwright MCP debug logs
+.playwright-mcp/
